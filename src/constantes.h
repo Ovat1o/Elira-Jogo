@@ -124,9 +124,9 @@
 #define IAF_ELIRA_HIT_SHORT 0.25f    /* sprites novos: dano em pe com atordoamento menor que isto pula o quadro do tranco (s) */
 #define IAF_ELIRA_KO_IMPACT 0.06f    /* sprites novos: quadro do impacto da queda no inicio do nocaute (s) */
 #define IAF_ELIRA_KO_APEX   49.0f    /* sprites novos: altura (px) em que o voo da queda usa toda a altura da grade */
-#define IAF_CLAUDE_ATLAS    "assets/sprites/iafight/claude_luta.png" /* atlas de luta do Claude */
-#define IAF_CODEX_ATLAS     "assets/sprites/iafight/codex_luta.png"  /* atlas de luta do Codex */
-#define IAF_ANTI_ATLAS      "assets/sprites/iafight/antigravity_luta.png" /* atlas de luta do Antigravity */
+#define IAF_CLAUDINHO_ATLAS    "assets/sprites/iafight/claudinho_luta.png" /* atlas de luta do Claudinho */
+#define IAF_CODINHO_ATLAS     "assets/sprites/iafight/codinho_luta.png"  /* atlas de luta do Codinho */
+#define IAF_GRAV_ATLAS      "assets/sprites/iafight/gravinho_luta.png" /* atlas de luta do Gravinho */
 #define IAF_IARA_ATLAS      "assets/sprites/iafight/iara_luta.png" /* atlas de luta da Iara (personagem de colab) */
 #ifndef IAF_IARA_ESCALA
 #define IAF_IARA_ESCALA     1.25f    /* tamanho da Iara na luta (1 = guarda de 210 px). Caixas, alcances e a onda acompanham.
@@ -134,7 +134,7 @@
 #endif
 #define IAF_AURA67_ATLAS    "assets/sprites/iafight/aura67_luta.png" /* atlas de luta da AURA_67 (personagem de colab), ja na escala da luta */
 #define IAF_LIA_ATLAS       "assets/sprites/iafight/lia_luta.png" /* atlas de luta da LIA (personagem de colab), ja na escala da luta */
-#define IAF_DEEPSEEK_ATLAS  "assets/sprites/iafight/deepseek_luta.png" /* atlas de luta do DEEPSEEK (baleia mestre de kung fu), ja na escala da luta */
+#define IAF_PROFUNDINHO_ATLAS  "assets/sprites/iafight/profundinho_luta.png" /* atlas de luta do PROFUNDINHO (baleia mestre de kung fu), ja na escala da luta */
 #define IAF_GROUND_Y        622.0f   /* linha do chao da arena (pes dos lutadores) */
 #define IAF_WALL_L          70.0f    /* limite esquerdo da arena */
 #define IAF_WALL_R          1210.0f  /* limite direito da arena */
@@ -176,7 +176,7 @@
 #define IAF_DASH_TAP        0.25f    /* janela do toque duplo para frente que faz o dash (s) */
 #define IAF_DASH_TIME       0.20f    /* duracao do dash (s) */
 #define IAF_DASH_DIST       180.0f   /* distancia da investida do dash (px) */
-#define IAF_ANTI_SLAM_VY    650.0f   /* ground slam do Antigravity: velocidade minima de mergulho (px/s) */
+#define IAF_GRAV_SLAM_VY    650.0f   /* ground slam do Gravinho: velocidade minima de mergulho (px/s) */
 #define IAF_BUFFER          0.15f    /* botao apertado antes da hora fica guardado ate o lutador poder agir (s) */
 #define IAF_BUFFER_SPECIAL  0.10f    /* o especial gasta carga: guardado por menos tempo (s) */
 #define IAF_CHAIN_WINDOW    0.15f    /* combo fraco > fraco > forte: janela do cancelamento depois do acerto (s) */

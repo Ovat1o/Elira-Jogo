@@ -23,9 +23,9 @@ Elira-Jogo/
     ├── invasao.h             # Interface pública do Modo Invasão (InvEnter/InvUpdate/InvDraw/InvUnload)
     ├── iafight.h             # Interface pública do IA FIGHT (IafEnter/IafUpdate/IafDraw/IafUnload)
     ├── iafight_elira.h       # Tabela de quadros do atlas de luta da Elira (gerada, não editar)
-    ├── iafight_claude.h      # Tabela de quadros do atlas de luta do Claude (gerada, não editar)
-    ├── iafight_codex.h       # Tabela de quadros do atlas de luta do Codex (gerada, não editar)
-    ├── iafight_antigravity.h # Tabela de quadros do atlas de luta do Antigravity (gerada, não editar)
+    ├── iafight_claudinho.h      # Tabela de quadros do atlas de luta do Claudinho (gerada, não editar)
+    ├── iafight_codinho.h       # Tabela de quadros do atlas de luta do Codinho (gerada, não editar)
+    ├── iafight_gravinho.h # Tabela de quadros do atlas de luta do Gravinho (gerada, não editar)
     ├── iafight_arena.h       # Arenas e HUD da luta do IA FIGHT
     ├── raylib.h              # Cabeçalho principal da biblioteca Raylib
     ├── raymath.h             # Cabeçalho de funções matemáticas da Raylib

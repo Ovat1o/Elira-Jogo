@@ -1,13 +1,13 @@
 /* =============================================================================
- * iafight_codex.h - Tabela de quadros do atlas de luta do Codex
- * (assets/sprites/iafight/codex_luta.png). Gerado pela ferramenta de montagem fora do
+ * iafight_codinho.h - Tabela de quadros do atlas de luta do Codinho
+ * (assets/sprites/iafight/codinho_luta.png). Gerado pela ferramenta de montagem fora do
  * repositorio (ia_novos_tool/montar.py) a partir das tiras novas feitas no ChatGPT:
  * nao editar a mao. Cada quadro: retangulo no atlas (x, y, w, h) e ancora dos pes
  * (ax, ay), em pixels logicos; o jogo amplia com filtro POINT. Os efeitos (sem o
  * personagem) ficam no fim, com a ancora no centro. Incluido apenas por iafight.c.
  * ============================================================================= */
-#ifndef IAFIGHT_CODEX_H
-#define IAFIGHT_CODEX_H
+#ifndef IAFIGHT_CODINHO_H
+#define IAFIGHT_CODINHO_H
 
 typedef struct { float x, y, w, h, ax, ay; } XFrame;
 static const XFrame XF[156] = {
@@ -172,4 +172,4 @@ enum { XA_IDLE, XA_WALK_F, XA_WALK_B, XA_DASH, XA_CROUCH, XA_JUMP, XA_LIGHT, XA_
 static const int XA_FIRST[XA_N] = {0, 8, 16, 24, 30, 34, 42, 47, 54, 61, 69, 76, 82, 86, 90, 97, 103, 108, 113, 116, 124, 130, 138, 150};
 static const int XA_COUNT[XA_N] = {8, 8, 8, 6, 4, 8, 5, 7, 7, 8, 7, 6, 4, 4, 7, 6, 5, 5, 3, 8, 6, 8, 12, 6};
 
-#endif /* IAFIGHT_CODEX_H */
+#endif /* IAFIGHT_CODINHO_H */

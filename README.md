@@ -22,7 +22,7 @@ O menu inicial oferece três modos:
 | --- | --- | --- |
 | **Escape room** (padrão) | `INICIAR MISSAO` ou `ENTER` | O jogo principal: salas de 1990, 2008, 2026 e 2048 com enigmas, diário, ranking e finais. |
 | **Modo Invasão** | `MODO INVASAO [I]` ou `I` | Ação top-down em salas. Cada era vira um estágio com o seu chefe (O Coletor, O Filtro, O Algoritmo e O Oráculo), e no fim Elira enfrenta A.R.1.3.L. no Núcleo. Não grava ranking nem altera os finais do escape room. |
-| **IA FIGHT** | `IA FIGHT [F]` ou `F` | Luta 1x1 em visão lateral, uma "rinha de inteligências". Elira, CLAUDE, CODEX e ANTIGRAVITY são jogáveis. Há três modos: 1 JOGADOR x CPU (arcade contra os outros três, melhor de 3 rounds), 1 x 1 (dois jogadores) e TREINO. Não grava ranking nem altera os finais do escape room. |
+| **IA FIGHT** | `IA FIGHT [F]` ou `F` | Luta 1x1 em visão lateral, uma "rinha de inteligências". Elira, CLAUDINHO, CODINHO e GRAVINHO são jogáveis. Há três modos: 1 JOGADOR x CPU (arcade contra os outros três, melhor de 3 rounds), 1 x 1 (dois jogadores) e TREINO. Não grava ranking nem altera os finais do escape room. |
 
 Controles do Modo Invasão: `WASD` move, `SETAS` atiram, `ESC` pausa, `Q` volta ao menu (na pausa ou na derrota), `R` recomeça o estágio, `ENTER` volta ao menu depois da vitória. Ao perder todos os corações, Elira volta ao início do estágio.
 

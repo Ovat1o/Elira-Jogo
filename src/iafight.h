@@ -1,6 +1,6 @@
 /* =============================================================================
  * iafight.h - Interface publica do MODO IA FIGHT (implementado em iafight.c).
- * Luta 1x1 em visao lateral entre ELIRA, CLAUDE, CODEX e ANTIGRAVITY.
+ * Luta 1x1 em visao lateral entre ELIRA, CLAUDINHO, CODINHO e GRAVINHO.
  * O estado do modo e privado ao modulo; o main.c so roteia SCREEN_IAFIGHT.
  * ============================================================================= */
 #ifndef IAFIGHT_H

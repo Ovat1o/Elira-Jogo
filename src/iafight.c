@@ -1,7 +1,7 @@
 /* =============================================================================
  * iafight.c - MODO IA FIGHT: luta 1x1 em visao lateral ("rinha de inteligencias").
  * Lutadores: ELIRA (sprites, atlas assets/sprites/iafight/elira_luta.png) e as IAs
- * CLAUDE, CODEX e ANTIGRAVITY (desenhadas com primitivas da raylib, sem logos).
+ * CLAUDINHO, CODINHO e GRAVINHO (desenhadas com primitivas da raylib, sem logos).
  * Arcade: o jogador escolhe 1 dos 4 e enfrenta os outros 3 (a Elira e a chefe final
  * quando o jogador escolhe uma IA). Melhor de 3 rounds, CPU para qualquer lutador.
  * O estado do modo e privado; o main.c so roteia SCREEN_IAFIGHT (ver iafight.h).
@@ -123,10 +123,10 @@ static void DrawEFC(int f, Vector2 c, int face, float sc, Color tint)
 }
 
 /* ------------------------------------------------------------------ personagens */
-typedef enum { CH_ELIRA, CH_CLAUDE, CH_CODEX, CH_ANTI, CH_IARA, CH_AURA, CH_LIA, CH_DEEP, CH_N } CharId;
+typedef enum { CH_ELIRA, CH_CLAUDINHO, CH_CODINHO, CH_GRAV, CH_IARA, CH_AURA, CH_LIA, CH_PROF, CH_N } CharId;
 #define CH_MAIN 4 /* os 4 lutadores da grade; a Iara, a AURA_67 e a LIA (convidadas de colab, jogos parceiros) tem cartao COLAB;
-                     o DEEPSEEK (8o quadro) e lutador principal, sem o selo */
-static const char *NAME[CH_N] = {"ELIRA", "CLAUDE", "CODEX", "ANTIGRAVITY", "IARA", "AURA_67", "LIA", "DEEPSEEK"};
+                     o PROFUNDINHO (8o quadro) e lutador principal, sem o selo */
+static const char *NAME[CH_N] = {"ELIRA", "CLAUDINHO", "CODINHO", "GRAVINHO", "IARA", "AURA_67", "LIA", "PROFUNDINHO"};
 static const char *SPNAME[CH_N] = {"RAJADA TEMPORAL", "PRISMA REFLETOR", "DEPLOY FORÇADO", "POÇO GRAVITACIONAL", "CANTO DO RIO", "FALHA CRÍTICA", "PAPO ENCANTADO", "DRAGÃO DAS PROFUNDEZAS"};
 static const char *SPDESC[CH_N] = {"Carrega o canhão e dispara um núcleo de plasma que atravessa e acerta 3 vezes.",
                                    "Escudo de raciocínio: reflete projéteis e responde golpes com um feixe de luz.",
@@ -164,19 +164,19 @@ static const Atk ATK[CH_N][AT_SPECIAL] = {
                   {0.05f, 0.16f, 0.10f, 48, 155, 66, 50, 0.32f, 160, 2}, /* aereo (chute pulando HD): pe esticado dos quadros 4-5 ate 164 px a frente, de 18 a 66 px acima da linha */
                   {0.20f, 0.10f, 0.30f, 90, 150, 150, 80, 0.45f, 330, 0},  /* soco longo: canhao esticado e a onda de choque (ate 157) */
                   {0.08f, 0.14f, 0.32f, 80, 100, 330, 270, 0.50f, 120, 0}}, /* uppercut: canhao subindo em arco (ate 371 de altura) */
-    [CH_CLAUDE] = {{0}, {0.07f, 0.08f, 0.15f, 39, 216, 100, 50, 0.20f, 170, 0}, /* alcances na ponta do desenho (6x), ~10 px antes */
+    [CH_CLAUDINHO] = {{0}, {0.07f, 0.08f, 0.15f, 39, 216, 100, 50, 0.20f, 170, 0}, /* alcances na ponta do desenho (6x), ~10 px antes */
                    {0.17f, 0.10f, 0.30f, 106, 165, 105, 60, 0.45f, 380, 0},   /* chute frontal */
                    {0.10f, 0.08f, 0.22f, 50, 135, 33, 33, 0.32f, 160, 1},     /* rasteira: o desenho desliza so ~110 px; alcance menor que o antigo */
                    {0.05f, 0.15f, 0.10f, 55, 190, 70, 60, 0.32f, 160, 2},     /* voadora: pe na ponta da diagonal, na altura dos pes */
                    {0.24f, 0.10f, 0.34f, 108, 480, 128, 54, 0.50f, 420, 0},   /* soco forte: o braco estica ate ~530 px */
                    {0.09f, 0.14f, 0.34f, 85, 175, 350, 250, 0.50f, 120, 0}}, /* uppercut: corpo e braco no alto (ate ~360 px) */
-    [CH_CODEX] = {{0}, {0.06f, 0.07f, 0.14f, 39, 180, 138, 64, 0.20f, 180, 0},  /* alcances na luva/tenis do sprite (2x) */
+    [CH_CODINHO] = {{0}, {0.06f, 0.07f, 0.14f, 39, 180, 138, 64, 0.20f, 180, 0},  /* alcances na luva/tenis do sprite (2x) */
                   {0.20f, 0.10f, 0.32f, 120, 100, 186, 114, 0.48f, 330, 0}, /* chute alto */
                   {0.09f, 0.08f, 0.22f, 55, 200, 46, 42, 0.32f, 170, 1},    /* chute baixo */
                   {0.06f, 0.15f, 0.10f, 60, 106, 136, 128, 0.34f, 170, 2},  /* aereo: martelada com as duas luvas */
                   {0.22f, 0.10f, 0.32f, 105, 335, 128, 58, 0.48f, 330, 0},  /* soco longo elastico */
                   {0.09f, 0.13f, 0.34f, 80, 84, 348, 318, 0.50f, 120, 0}},  /* uppercut */
-    [CH_ANTI] = {{0}, {0.07f, 0.08f, 0.14f, 36, 126, 140, 64, 0.20f, 160, 0}, /* alcances na ponta do golpe do sprite (2x) */
+    [CH_GRAV] = {{0}, {0.07f, 0.08f, 0.14f, 36, 126, 140, 64, 0.20f, 160, 0}, /* alcances na ponta do golpe do sprite (2x) */
                  {0.16f, 0.10f, 0.28f, 92, 128, 160, 88, 0.44f, 300, 0},   /* chute */
                  {0.09f, 0.09f, 0.20f, 45, 122, 48, 45, 0.30f, 150, 1},    /* low kick */
                  {0.05f, 0.18f, 0.10f, 26, 112, 88, 112, 0.24f, 160, 2},   /* ground slam: de cima para baixo */
@@ -203,8 +203,8 @@ static const Atk ATK[CH_N][AT_SPECIAL] = {
                 {0.06f, 0.16f, 0.10f, 52, 130, 115, 70, 0.32f, 160, 2},    /* aereo: o CD lancado em diagonal para baixo (ate 129) */
                 {0.22f, 0.10f, 0.30f, 80, 300, 170, 75, 0.45f, 330, 0},    /* golpe longo: o fio do fone estalando como chicote (ate 299) */
                 {0.08f, 0.14f, 0.32f, 80, 90, 335, 290, 0.50f, 120, 0}},   /* uppercut: o fichario de baixo para cima */
-    /* DEEPSEEK: alcances medidos no atlas (px da luta, guarda de 200 px): ponta da nadadeira / do pe / da onda */
-    [CH_DEEP] = {{0}, {0.06f, 0.08f, 0.15f, 38, 130, 170, 70, 0.20f, 165, 0},  /* socos em corrente na altura do rosto (ate 135, com as faiscas) */
+    /* PROFUNDINHO: alcances medidos no atlas (px da luta, guarda de 200 px): ponta da nadadeira / do pe / da onda */
+    [CH_PROF] = {{0}, {0.06f, 0.08f, 0.15f, 38, 130, 170, 70, 0.20f, 165, 0},  /* socos em corrente na altura do rosto (ate 135, com as faiscas) */
                  {0.14f, 0.10f, 0.27f, 106, 190, 155, 85, 0.45f, 320, 0},    /* chute lateral reto na altura do peito (ate 195) */
                  {0.09f, 0.09f, 0.20f, 48, 185, 50, 50, 0.30f, 150, 1},     /* rasteira: a perna esticada varrendo o chao (ate 191) */
                  {0.05f, 0.16f, 0.10f, 58, 110, 120, 110, 0.32f, 160, 2},   /* aereo: chute voador em diagonal para baixo */
@@ -212,8 +212,8 @@ static const Atk ATK[CH_N][AT_SPECIAL] = {
                  {0.08f, 0.14f, 0.32f, 80, 100, 335, 290, 0.50f, 120, 0}},  /* uppercut: palma ascendente com o geiser */
 };
 /* especiais: preparo / janela ativa / recuperacao */
-static const float SP_ST[CH_N] = {0.55f, 0.08f, 0.14f, 0.22f, 0.50f, 0.34f, 0.45f, 0.42f}; /* Elira: carga do raio, visivel; Iara: canta e se transforma antes da onda; AURA_67: some em glitch; LIA: abre o celular; DEEPSEEK: medita */
-static const float SP_AC[CH_N] = {0.50f, 0.40f, 0.40f, 0.05f, 0.05f, 0.62f, 0.10f, 0.34f}; /* Elira: o raio na tela; AURA_67: a sequencia de garras e a mordida; LIA: o balao sai; DEEPSEEK: a voadora */
+static const float SP_ST[CH_N] = {0.55f, 0.08f, 0.14f, 0.22f, 0.50f, 0.34f, 0.45f, 0.42f}; /* Elira: carga do raio, visivel; Iara: canta e se transforma antes da onda; AURA_67: some em glitch; LIA: abre o celular; PROFUNDINHO: medita */
+static const float SP_AC[CH_N] = {0.50f, 0.40f, 0.40f, 0.05f, 0.05f, 0.62f, 0.10f, 0.34f}; /* Elira: o raio na tela; AURA_67: a sequencia de garras e a mordida; LIA: o balao sai; PROFUNDINHO: a voadora */
 static const float SP_RC[CH_N] = {0.40f, 0.50f, 0.34f, 0.45f, 0.40f, 0.26f, 0.45f, 0.36f};
 
 typedef struct
@@ -232,11 +232,11 @@ typedef struct
     int combo;
     float comboT;
     /* especiais */
-    bool caught;        /* codex: prendeu o oponente */
-    int spHits;         /* codex: golpes da sequencia */
+    bool caught;        /* codinho: prendeu o oponente */
+    int spHits;         /* codinho: golpes da sequencia */
     float spT;          /* tempo interno do especial */
-    bool countered;     /* claude: o prisma ja respondeu */
-    float beamT;        /* claude: feixe de resposta visivel */
+    bool countered;     /* claudinho: o prisma ja respondeu */
+    float beamT;        /* claudinho: feixe de resposta visivel */
     Vector2 beamTo;
     float perfect;
     bool hitCrouch;   /* levou o golpe agachada (quadro de dano agachada) */
@@ -261,7 +261,7 @@ typedef struct
 typedef struct { bool left, right, up, down, upP, lightP, heavyP, specialP, leftP, rightP, dashP, grabP; } IafInput;
 
 /* projeteis */
-typedef struct { bool on; float x, y, vx; int owner; bool reflected; float dmg, t, hitCd; int hits; bool wave; bool charm; bool dragon; } Proj; /* nucleo da Rajada Temporal; wave: onda da Iara; charm: balao da LIA; dragon: dragao do DEEPSEEK */
+typedef struct { bool on; float x, y, vx; int owner; bool reflected; float dmg, t, hitCd; int hits; bool wave; bool charm; bool dragon; } Proj; /* nucleo da Rajada Temporal; wave: onda da Iara; charm: balao da LIA; dragon: dragao do PROFUNDINHO */
 static Proj proj[IAF_MAX_PROJ];
 /* poco gravitacional */
 typedef struct { bool on; float x, y, t, life; int owner; bool caught, resisted; } Well;
@@ -270,7 +270,7 @@ static Well well;
 /* particulas e textos */
 typedef struct { Vector2 p, v; float life, max, size; Color c; int kind; char txt[32]; } Part;
 static Part parts[IAF_MAX_PARTS];
-typedef struct { bool on; Vector2 p; float t; float sc; int face; int kind; } Impact; /* kind 1: impacto da onda da Iara; 2: garras da AURA_67; 3: mordida do dragao do DEEPSEEK */
+typedef struct { bool on; Vector2 p; float t; float sc; int face; int kind; } Impact; /* kind 1: impacto da onda da Iara; 2: garras da AURA_67; 3: mordida do dragao do PROFUNDINHO */
 static Impact impacts[16];
 
 static Fighter fz[2];
@@ -430,7 +430,7 @@ static void AddImpactBeam(Vector2 p, int face) /* impacto do raio da Elira (espe
     for (int i = 0; i < 16; i++)
         if (!impacts[i].on) { impacts[i] = (Impact){true, p, 0, 1.0f, face, 4}; return; }
 }
-static void AddImpactBite(Vector2 p, int face) /* mordida do dragao de agua (DEEPSEEK) */
+static void AddImpactBite(Vector2 p, int face) /* mordida do dragao de agua (PROFUNDINHO) */
 {
     for (int i = 0; i < 16; i++)
         if (!impacts[i].on) { impacts[i] = (Impact){true, p, 0, 1.0f, face, 3}; return; }
@@ -468,8 +468,8 @@ static void BlockSpark(Vector2 p, Color c, int dir)
 /* ------------------------------------------------------------------ cor alternativa (1 x 1 com o mesmo lutador) */
 static bool g_altPal = false; /* ligado enquanto desenha o lutador da direita num espelho */
 #define IAF_ELIRA_ALT_TINT ((Color){255, 178, 140, 255})
-#define IAF_CLAUDE_ALT_TINT ((Color){150, 196, 255, 255}) /* sprite do Claude no espelho: tom frio */
-#define IAF_ANTI_ALT_TINT ((Color){120, 110, 255, 255})   /* sprite do Antigravity no espelho: arco-iris puxado para o violeta */
+#define IAF_CLAUDINHO_ALT_TINT ((Color){150, 196, 255, 255}) /* sprite do Claudinho no espelho: tom frio */
+#define IAF_GRAV_ALT_TINT ((Color){120, 110, 255, 255})   /* sprite do Gravinho no espelho: arco-iris puxado para o violeta */
 static Color AltCol(Color c)
 { /* gira o matiz e mantem brilho/saturacao */
     Vector3 h = ColorToHSV(c);
@@ -490,7 +490,7 @@ static const Dims DIMS[CH_N] = {
     {50, 50, 70, 40, 40, 24, 18, 21, 15}, /* iara (nao usado: so sem o atlas) */
     {50, 50, 70, 40, 40, 24, 18, 21, 15}, /* aura_67 (nao usado: so sem o atlas) */
     {50, 50, 70, 40, 40, 24, 18, 21, 15}, /* lia (nao usado: so sem o atlas) */
-    {50, 50, 70, 40, 40, 24, 18, 21, 15}, /* deepseek (nao usado: so sem o atlas) */
+    {50, 50, 70, 40, 40, 24, 18, 21, 15}, /* profundinho (nao usado: so sem o atlas) */
 };
 typedef struct
 {
@@ -589,8 +589,8 @@ static void Torso(Skel *k, float shW, float hipW, Color base, Color hi, Color da
     Quad(h1, h2, h3, h4, Fade(hi, 0.55f));
 }
 
-/* --- CLAUDE: casaco terracota, mascara de porcelana, constelacao de raciocinio --- */
-static void DrawClaude(Skel *k, Pose p, float t, float flash, float vx)
+/* --- CLAUDINHO: casaco terracota, mascara de porcelana, constelacao de raciocinio --- */
+static void DrawClaudinho(Skel *k, Pose p, float t, float flash, float vx)
 {
     float s = k->s;
     Color coat = {196, 98, 62, 255}, coatHi = {240, 150, 106, 255}, coatDk = {112, 48, 28, 255}, coatSh = {150, 70, 42, 255};
@@ -662,7 +662,7 @@ static void DrawClaude(Skel *k, Pose p, float t, float flash, float vx)
     (void)p;
 }
 
-/* --- CODEX: moletom de capuz, rosto-terminal, luvas de teclado --- */
+/* --- CODINHO: moletom de capuz, rosto-terminal, luvas de teclado --- */
 static void Gauntlet(Vector2 c, float s, Color body, Color neon, Color ink, float glow)
 {
     Rectangle r = {c.x - 13 * s, c.y - 12 * s, 26 * s, 24 * s};
@@ -677,7 +677,7 @@ static void Gauntlet(Vector2 c, float s, Color body, Color neon, Color ink, floa
         }
     DrawRectangle((int)r.x, (int)(r.y + r.height - 3 * s), (int)r.width, (int)(2 * s), Fade(neon, 0.6f + 0.4f * glow));
 }
-static void DrawCodex(Skel *k, Pose p, float t, float flash, float vx)
+static void DrawCodinho(Skel *k, Pose p, float t, float flash, float vx)
 {
     float s = k->s;
     Color hood = {46, 50, 60, 255}, hoodHi = {84, 92, 108, 255}, hoodSh = {32, 34, 42, 255}, ink = {10, 12, 14, 255};
@@ -730,7 +730,7 @@ static void DrawCodex(Skel *k, Pose p, float t, float flash, float vx)
     (void)p; (void)vx;
 }
 
-/* --- ANTIGRAVITY: traje branco, visor violeta, aneis orbitais, cachecol que sobe --- */
+/* --- GRAVINHO: traje branco, visor violeta, aneis orbitais, cachecol que sobe --- */
 static void Ring(Vector2 c, float rx, float ry, float rot, Color col, float th, bool front)
 {
     Vector2 prev = {0};
@@ -744,7 +744,7 @@ static void Ring(Vector2 c, float rx, float ry, float rot, Color col, float th, 
         prev = q;
     }
 }
-static void DrawAnti(Skel *k, Pose p, float t, float flash, float vx)
+static void DrawGrav(Skel *k, Pose p, float t, float flash, float vx)
 {
     float s = k->s;
     Color suit = {226, 230, 242, 255}, suitHi = {255, 255, 255, 255}, suitSh = {160, 168, 200, 255}, ink = {24, 20, 48, 255};
@@ -855,8 +855,8 @@ static Pose PoseFor(Fighter *a)
     if (a->st == ST_WIN)
     {
         p.aF = 165; p.eF = 15; p.aB = 30; p.eB = 50; p.lean = 0; p.lF = 12; p.lB = -12;
-        if (a->ch == CH_CLAUDE) { p.aF = 70; p.eF = 95; p.aB = 20; p.eB = 30; }
-        if (a->ch == CH_ANTI) { p.aF = 140; p.eF = 10; p.aB = 140; p.eB = 10; p.rootY = -10; }
+        if (a->ch == CH_CLAUDINHO) { p.aF = 70; p.eF = 95; p.aB = 20; p.eB = 30; }
+        if (a->ch == CH_GRAV) { p.aF = 140; p.eF = 10; p.aB = 140; p.eB = 10; p.rootY = -10; }
     }
     if (a->st == ST_ATK)
     {
@@ -868,11 +868,11 @@ static Pose PoseFor(Fighter *a)
             p.aF = Lerp(55, 92, e); p.eF = Lerp(75, 0, e); p.lean += 8 * e;
             break;
         case AT_HEAVY:
-            if (a->ch == CH_CLAUDE)
+            if (a->ch == CH_CLAUDINHO)
             {
                 p.aF = Lerp(55, 88, e); p.eF = Lerp(75, 4, e); p.aB = Lerp(35, 84, e); p.eB = Lerp(85, 8, e); p.lean += 14 * e; p.lF += 12 * e;
             }
-            else if (a->ch == CH_CODEX)
+            else if (a->ch == CH_CODINHO)
             {
                 if (wind > 0) { p.aF = Lerp(55, 172, wind); p.eF = Lerp(75, 25, wind); p.lean -= 10 * wind; p.aB = Lerp(35, 150, wind); }
                 else { p.aF = Lerp(60, 82, e); p.eF = 4; p.aB = 76; p.eB = 10; p.lean = 6 + 24 * e; p.rootY += 10 * e; }
@@ -900,8 +900,8 @@ static Pose PoseFor(Fighter *a)
             p.lF = Lerp(70, 50, e); p.kF = Lerp(100, 0, e); p.aF = 120; p.lean = 10;
             break;
         case AT_SPECIAL:
-            if (a->ch == CH_CLAUDE) { p.aF = 96; p.eF = 30; p.aB = 86; p.eB = 50; p.lean = -2; p.head = 4; }
-            else if (a->ch == CH_CODEX)
+            if (a->ch == CH_CLAUDINHO) { p.aF = 96; p.eF = 30; p.aB = 86; p.eB = 50; p.lean = -2; p.head = 4; }
+            else if (a->ch == CH_CODINHO)
             {
                 if (wind > 0) { p = PCrouch(); p.lean = 30; p.aF = 20; p.eF = 90; }
                 else { p.lean = 30; p.aF = 92; p.eF = 0; p.aB = 40; p.eB = 90; p.lF = 50; p.kF = 20; p.lB = -50; p.kB = 30; p.rootY = 14; }
@@ -917,11 +917,11 @@ static Pose PoseFor(Fighter *a)
 
 static void DrawPuppet(CharId ch, float x, float y, int face, float s, Pose p, float flash, float vx)
 {
-    if (ch == CH_ANTI && p.lean > -80) y -= (13 + 4 * sinf(gt * 2.4f)) * s; /* flutua */
+    if (ch == CH_GRAV && p.lean > -80) y -= (13 + 4 * sinf(gt * 2.4f)) * s; /* flutua */
     Skel k = BuildSkel(ch, x, y, face, s, p);
-    if (ch == CH_CLAUDE) DrawClaude(&k, p, gt, flash, vx);
-    else if (ch == CH_CODEX) DrawCodex(&k, p, gt, flash, vx);
-    else DrawAnti(&k, p, gt, flash, vx);
+    if (ch == CH_CLAUDINHO) DrawClaudinho(&k, p, gt, flash, vx);
+    else if (ch == CH_CODINHO) DrawCodinho(&k, p, gt, flash, vx);
+    else DrawGrav(&k, p, gt, flash, vx);
 }
 
 /* ------------------------------------------------------------------ Elira: escolha do quadro */
@@ -1118,18 +1118,18 @@ static int EliraFrameIdx(Fighter *a, float *yoff)
     return EAFrame(EA_IDLE, (int)(gt * 9) % EA_COUNT[EA_IDLE]); /* a parada do pacote ja respira */
 }
 
-/* ------------------------------------------------------------------ Claude: atlas de luta
+/* ------------------------------------------------------------------ Claudinho: atlas de luta
    Gerado fora do repositorio a partir do pacote de sprites (quadros 256x161, pixel art de 2 px).
    Ampliado com filtro POINT: 2x = 4 px de tela por pixel da arte, ~204 px de altura (como a Elira). */
-#include "iafight_claude.h"
-static Texture2D texClaude;
+#include "iafight_claudinho.h"
+static Texture2D texClaudinho;
 #define CL_SCALE 6.0f /* a arte nova e a mascote em 124x80 px nativos: 6x (~144 px de altura parada) */
 #define CL_FRONT 130.0f /* do centro ate o cristal do prisma (na frente do corpo): feixe e pulso de luz */
 #define CL_CRYSTAL_Y 90.0f /* altura do cristal acima dos pes (px) */
 #define CL_IMPACT_TIME 0.30f /* leque de luz do impacto do especial: duracao dos 6 quadros (s) */
 #define CL_BEAM_REACH 420.0f /* alcance do pulso de luz do especial sem ataque para refletir (o feixe do desenho vai a ~470 px) */
 #define CL_STRIKE_REACH 174.0f /* ponta do pe (chute frontal) no quadro mais esticado */
-/* equilibrio do prisma (o especial do Claude causava ~6x o dano do especial dos outros) */
+/* equilibrio do prisma (o especial do Claudinho causava ~6x o dano do especial dos outros) */
 #define CL_PRISM_COUNTER_DMG 60.0f /* feixe de resposta quando o prisma apara um golpe */
 #define CL_REFLECT_MULT 0.7f       /* dano do projetil refletido em relacao ao original */
 static int CAFrame(int anim, int i)
@@ -1148,16 +1148,16 @@ static void DrawCF(int f, float x, float yFeet, int face, float sc, Color tint, 
     float left = face > 0 ? x - e->ax * sc : x - (e->w - e->ax) * sc;
     if (face < 0) src.width = -src.width;
     Rectangle dst = {roundf(left), roundf(yFeet - e->ay * sc), e->w * sc, e->h * sc};
-    DrawTexturePro(texClaude, src, dst, (Vector2){0, 0}, 0, tint);
+    DrawTexturePro(texClaudinho, src, dst, (Vector2){0, 0}, 0, tint);
     if (flash > 0)
     {
         BeginBlendMode(BLEND_ADDITIVE);
-        DrawTexturePro(texClaude, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
+        DrawTexturePro(texClaudinho, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
         EndBlendMode();
     }
 }
 /* golpe: preparo usa os quadros [0, a0), ativo [a0, a1] (punho/pe esticado), recuperacao o resto */
-static int ClaudeAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float ac, float rc)
+static int ClaudinhoAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float ac, float rc)
 {
     int n = CA_COUNT[anim], i;
     float t = a->atkT;
@@ -1167,45 +1167,45 @@ static int ClaudeAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float 
     else i = a1 + 1 + (int)((t - st - ac) / rc * (n - 1 - a1));
     return CAFrame(anim, i);
 }
-static int IaHitIdx(Fighter *a);      /* definidas mais abaixo, junto dos quadros comuns do Codex e do Antigravity */
+static int IaHitIdx(Fighter *a);      /* definidas mais abaixo, junto dos quadros comuns do Codinho e do Gravinho */
 static bool IaLaunched(Fighter *a);
 /* queda presa a fisica (8 quadros): tranco no acerto, no ar rodando (1-2), bate no chao no pouso, quica e fica caida */
-static int ClaudeFallIdx(Fighter *a)
+static int ClaudinhoFallIdx(Fighter *a)
 {
     if (!a->down && a->stT < 0.06f) return 0; /* stT zera no acerto */
     if (!OnGround(a)) return a->vy < 0 ? 1 : 2;
     float g = a->groundT;
     return g < 0.07f ? 3 : (g < 0.14f ? 4 : (g < 0.24f ? 5 : (g < 0.34f ? 6 : 7)));
 }
-static int ClaudeFrameIdx(Fighter *a)
+static int ClaudinhoFrameIdx(Fighter *a)
 {
-    if (a->st == ST_KO || IaLaunched(a)) return CAFrame(CA_KNOCKDOWN, ClaudeFallIdx(a));
+    if (a->st == ST_KO || IaLaunched(a)) return CAFrame(CA_KNOCKDOWN, ClaudinhoFallIdx(a));
     if (a->down)
     { /* caido; o levantar ocupa os ultimos 0,36 s */
-        if (a->downT > 0.36f) return CAFrame(CA_KNOCKDOWN, ClaudeFallIdx(a));
+        if (a->downT > 0.36f) return CAFrame(CA_KNOCKDOWN, ClaudinhoFallIdx(a));
         return CAFrame(CA_GETUP, (int)((0.36f - a->downT) / 0.36f * CA_COUNT[CA_GETUP]));
     }
     if (a->st == ST_LOSE) return CAFrame(CA_DEFEAT, (int)(a->stT / CA_DUR[CA_DEFEAT]));
     if (a->st == ST_WIN) return CALoop(CA_VICTORY, a->stT);
     if (a->st == ST_HIT)
-    { /* dano em pe (5 quadros): tranco, tranco maximo enquanto dura o atordoamento, volta; agachado (4) como o do Codex */
+    { /* dano em pe (5 quadros): tranco, tranco maximo enquanto dura o atordoamento, volta; agachado (4) como o do Codinho */
         if (a->hitCrouch) return CAFrame(CA_HURT_CROUCH, IaHitIdx(a));
         return CAFrame(CA_HURT, a->stT < 0.04f ? 0 : (a->stT < 0.08f ? 1 : (a->stun > 0.08f ? 2 : (a->stun > 0.04f ? 3 : 4))));
     }
     if (a->st == ST_ATK)
     {
-        const Atk *d = &ATK[CH_CLAUDE][a->atk < AT_SPECIAL ? a->atk : 0];
+        const Atk *d = &ATK[CH_CLAUDINHO][a->atk < AT_SPECIAL ? a->atk : 0];
         switch (a->atk)
         {
-        case AT_LIGHT: return ClaudeAtkFrame(a, CA_JAB, 1, 3, d->st, d->ac, d->rc);     /* 6: dois socos (1 e 3) */
-        case AT_HEAVY: return ClaudeAtkFrame(a, CA_FKICK, 2, 3, d->st, d->ac, d->rc);   /* 7: chute frontal esticado (2-3) */
-        case AT_FWDH: return ClaudeAtkFrame(a, CA_HEAVY, 2, 4, d->st, d->ac, d->rc);    /* 8: braco esticado (2-4) */
-        case AT_UPPER: return ClaudeAtkFrame(a, CA_UPPER, 2, 4, d->st, d->ac, d->rc);   /* 8: agacha, sobe com o braco (2-4) */
-        case AT_LOW: return ClaudeAtkFrame(a, CA_SWEEP, 2, 4, d->st, d->ac, d->rc);     /* 7: deita e varre (2-4) */
-        case AT_AIR: return ClaudeAtkFrame(a, CA_AIRKICK, 2, 4, d->st, d->ac, d->rc);   /* 6: encolhe, voadora (2-4) */
+        case AT_LIGHT: return ClaudinhoAtkFrame(a, CA_JAB, 1, 3, d->st, d->ac, d->rc);     /* 6: dois socos (1 e 3) */
+        case AT_HEAVY: return ClaudinhoAtkFrame(a, CA_FKICK, 2, 3, d->st, d->ac, d->rc);   /* 7: chute frontal esticado (2-3) */
+        case AT_FWDH: return ClaudinhoAtkFrame(a, CA_HEAVY, 2, 4, d->st, d->ac, d->rc);    /* 8: braco esticado (2-4) */
+        case AT_UPPER: return ClaudinhoAtkFrame(a, CA_UPPER, 2, 4, d->st, d->ac, d->rc);   /* 8: agacha, sobe com o braco (2-4) */
+        case AT_LOW: return ClaudinhoAtkFrame(a, CA_SWEEP, 2, 4, d->st, d->ac, d->rc);     /* 7: deita e varre (2-4) */
+        case AT_AIR: return ClaudinhoAtkFrame(a, CA_AIRKICK, 2, 4, d->st, d->ac, d->rc);   /* 6: encolhe, voadora (2-4) */
         case AT_SPECIAL:
         { /* prisma: a carga (8) forma o cristal enquanto o escudo esta de pe; depois (ou ao refletir) o feixe (quadros 2-7) */
-            float st = SP_ST[CH_CLAUDE], ac = SP_AC[CH_CLAUDE], rc = SP_RC[CH_CLAUDE];
+            float st = SP_ST[CH_CLAUDINHO], ac = SP_AC[CH_CLAUDINHO], rc = SP_RC[CH_CLAUDINHO];
             if (a->atkT < st + ac) return CAFrame(CA_CHARGE, (int)(a->atkT / (st + ac) * CA_COUNT[CA_CHARGE]));
             return CAFrame(CA_BLAST, 2 + (int)((a->atkT - st - ac) / rc * (CA_COUNT[CA_BLAST] - 2)));
         }
@@ -1224,7 +1224,7 @@ static int ClaudeFrameIdx(Fighter *a)
     return CALoop(CA_IDLE, gt);
 }
 
-/* ------------------------------------------------------------------ Codex e Antigravity: quadros comuns
+/* ------------------------------------------------------------------ Codinho e Gravinho: quadros comuns
    Os dois atlas (sprites novos, feitos no ChatGPT) tem as mesmas animacoes de reacao com o mesmo numero de
    quadros: dano em pe e agachado (4: guarda, tranco, tranco maximo, volta), queda (7: tranco, 2 no ar, bate no
    chao, 2 quicando, caido parado) e levantar (6). Estas funcoes dao o indice DENTRO da animacao. */
@@ -1251,16 +1251,16 @@ static int IaAtkIdx(Fighter *a, int n, int a0, int a1, float st, float ac, float
 }
 #define IA_IDLE_DUR 0.10f /* parada: segundos por quadro (8 quadros) */
 #define IA_WALK_DUR 0.07f /* andar: segundos por quadro (8 quadros) */
-#define IA_SP_FLASH 0.10f /* especial do Antigravity: quadro do disparo na tela (s) */
+#define IA_SP_FLASH 0.10f /* especial do Gravinho: quadro do disparo na tela (s) */
 
-/* ------------------------------------------------------------------ Antigravity: atlas de luta
+/* ------------------------------------------------------------------ Gravinho: atlas de luta
    Gerado fora do repositorio (ia_novos_tool/montar.py) a partir das tiras novas do Victor. O atlas guarda
-   pixels logicos; o jogo amplia 2x com filtro POINT (~196 px de altura parada, proporcional a Elira/Claude/Codex).
-   A flutuacao continua no codigo (AntiHover); o brilho embaixo das pontas ja vem no desenho. */
-#include "iafight_antigravity.h"
-static Texture2D texAnti;
+   pixels logicos; o jogo amplia 2x com filtro POINT (~196 px de altura parada, proporcional a Elira/Claudinho/Codinho).
+   A flutuacao continua no codigo (GravHover); o brilho embaixo das pontas ja vem no desenho. */
+#include "iafight_gravinho.h"
+static Texture2D texGrav;
 #define AG_SCALE 2.0f
-/* equilibrio do Antigravity (simulacao CPU x CPU contra Elira e Claude) */
+/* equilibrio do Gravinho (simulacao CPU x CPU contra Elira e Claudinho) */
 #define AG_WELL_SLAM_DMG 110.0f /* queda no fim do poco gravitacional */
 static int AGFrame(int anim, int i)
 {
@@ -1277,25 +1277,25 @@ static void DrawAF(int f, float x, float yFeet, int face, float sc, Color tint, 
     float left = face > 0 ? x - e->ax * sc : x - (e->w - e->ax) * sc;
     if (face < 0) src.width = -src.width;
     Rectangle dst = {roundf(left), roundf(yFeet - e->ay * sc), e->w * sc, e->h * sc};
-    DrawTexturePro(texAnti, src, dst, (Vector2){0, 0}, 0, tint);
+    DrawTexturePro(texGrav, src, dst, (Vector2){0, 0}, 0, tint);
     if (flash > 0)
     {
         BeginBlendMode(BLEND_ADDITIVE);
-        DrawTexturePro(texAnti, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
+        DrawTexturePro(texGrav, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
         EndBlendMode();
     }
 }
 /* flutuacao: o "A" fica um pouco acima do chao, subindo e descendo (menos caido) */
-static float AntiHover(Fighter *a)
+static float GravHover(Fighter *a)
 {
     if (a->st == ST_KO || a->down || a->st == ST_LOSE || IaLaunched(a)) return 0;
     return 13 + 4 * sinf(gt * 2.4f);
 }
-static int AntiAtkFrame(Fighter *a, int anim, int a0, int a1, const Atk *d)
+static int GravAtkFrame(Fighter *a, int anim, int a0, int a1, const Atk *d)
 {
     return AGFrame(anim, IaAtkIdx(a, AA_COUNT[anim], a0, a1, d->st, d->ac, d->rc));
 }
-static int AntiFrameIdx(Fighter *a)
+static int GravFrameIdx(Fighter *a)
 {
     if (a->st == ST_KO || IaLaunched(a)) return AGFrame(AA_KO, IaFallIdx(a));
     if (a->down)
@@ -1308,25 +1308,25 @@ static int AntiFrameIdx(Fighter *a)
     if (a->st == ST_HIT) return AGFrame(a->hitCrouch ? AA_HIT_CROUCH : AA_HIT, IaHitIdx(a));
     if (a->st == ST_ATK)
     {
-        const Atk *d = &ATK[CH_ANTI][a->atk < AT_SPECIAL ? a->atk : 0];
+        const Atk *d = &ATK[CH_GRAV][a->atk < AT_SPECIAL ? a->atk : 0];
         switch (a->atk)
         {
-        case AT_LIGHT: return AntiAtkFrame(a, AA_JAB, 2, 2, d);     /* 5: recolhe, ESTICA a ponta, recolhe */
-        case AT_HEAVY: return AntiAtkFrame(a, AA_KICK, 2, 4, d);    /* 7: inclina, chicote alto (2-4), volta */
-        case AT_FWDH: return AntiAtkFrame(a, AA_HEAVY, 3, 4, d);    /* 7: encolhe, tomba, cabecada (3-4), volta */
-        case AT_UPPER: return AntiAtkFrame(a, AA_UPPER, 2, 5, d);   /* 8: achata, coluna esticada (2-5), desce */
-        case AT_LOW: return AntiAtkFrame(a, AA_LOWKICK, 4, 4, d);   /* 7: rola, ponta rente ao chao (4), volta */
+        case AT_LIGHT: return GravAtkFrame(a, AA_JAB, 2, 2, d);     /* 5: recolhe, ESTICA a ponta, recolhe */
+        case AT_HEAVY: return GravAtkFrame(a, AA_KICK, 2, 4, d);    /* 7: inclina, chicote alto (2-4), volta */
+        case AT_FWDH: return GravAtkFrame(a, AA_HEAVY, 3, 4, d);    /* 7: encolhe, tomba, cabecada (3-4), volta */
+        case AT_UPPER: return GravAtkFrame(a, AA_UPPER, 2, 5, d);   /* 8: achata, coluna esticada (2-5), desce */
+        case AT_LOW: return GravAtkFrame(a, AA_LOWKICK, 4, 4, d);   /* 7: rola, ponta rente ao chao (4), volta */
         case AT_AIR:
             if (OnGround(a)) /* pisao: tocou o chao ainda no golpe -> pancada no chao com a onda de choque */
             {
                 float g = a->groundT;
                 return AGFrame(AA_SLAM, g < 0.06f ? 4 : (g < 0.14f ? 5 : (g < 0.24f ? 6 : 7)));
             }
-            return AntiAtkFrame(a, AA_AIR, 3, 3, d); /* 6: fecha, abre as pontas, mergulho com o cone (3) */
+            return GravAtkFrame(a, AA_AIR, 3, 3, d); /* 6: fecha, abre as pontas, mergulho com o cone (3) */
         case AT_SPECIAL:
         { /* 12: sobe e carrega (0-5) no preparo; o DISPARO (6) comeca junto com o poco (t = SP_ST) e fica
              IA_SP_FLASH s; depois segura a aura, dobra puxando (9) e volta */
-            float st = SP_ST[CH_ANTI], t = a->atkT, rest = SP_AC[CH_ANTI] + SP_RC[CH_ANTI] - IA_SP_FLASH;
+            float st = SP_ST[CH_GRAV], t = a->atkT, rest = SP_AC[CH_GRAV] + SP_RC[CH_GRAV] - IA_SP_FLASH;
             if (t < st) return AGFrame(AA_SPECIAL, (int)(t / st * 6));
             if (t < st + IA_SP_FLASH) return AGFrame(AA_SPECIAL, 6);
             return AGFrame(AA_SPECIAL, 7 + (int)((t - st - IA_SP_FLASH) / rest * 5));
@@ -1346,15 +1346,15 @@ static int AntiFrameIdx(Fighter *a)
     return AGLoop(AA_IDLE, gt, IA_IDLE_DUR);
 }
 
-/* ------------------------------------------------------------------ Codex: atlas de luta
+/* ------------------------------------------------------------------ Codinho: atlas de luta
    Gerado fora do repositorio (ia_novos_tool/montar.py) a partir das tiras novas do Victor. O atlas guarda
-   pixels logicos; 2x na tela = ~200 px de altura parada, como o antigo (Elira ~218, Claude ~204). */
-#include "iafight_codex.h"
-static Texture2D texCodex;
+   pixels logicos; 2x na tela = ~200 px de altura parada, como o antigo (Elira ~218, Claudinho ~204). */
+#include "iafight_codinho.h"
+static Texture2D texCodinho;
 #define XC_SCALE 2.0f
 #define XC_FRONT 76.0f /* do centro ate a frente da nuvem: placa de defesa e agarrao do especial */
 #define XC_LUNGE_MULT 3.4f /* avanco do corpo nos golpes em relacao aos outros (a luva alcanca pouco) */
-#define IAF_CODEX_ALT_TINT ((Color){150, 255, 185, 255}) /* sprite do Codex no espelho: luvas e rosto verdes */
+#define IAF_CODINHO_ALT_TINT ((Color){150, 255, 185, 255}) /* sprite do Codinho no espelho: luvas e rosto verdes */
 static int XAFrame(int anim, int i)
 {
     int n = XA_COUNT[anim];
@@ -1370,29 +1370,29 @@ static void DrawXF(int f, float x, float yFeet, int face, float sc, Color tint, 
     float left = face > 0 ? x - e->ax * sc : x - (e->w - e->ax) * sc;
     if (face < 0) src.width = -src.width;
     Rectangle dst = {roundf(left), roundf(yFeet - e->ay * sc), e->w * sc, e->h * sc};
-    DrawTexturePro(texCodex, src, dst, (Vector2){0, 0}, 0, tint);
+    DrawTexturePro(texCodinho, src, dst, (Vector2){0, 0}, 0, tint);
     if (flash > 0)
     {
         BeginBlendMode(BLEND_ADDITIVE);
-        DrawTexturePro(texCodex, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
+        DrawTexturePro(texCodinho, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
         EndBlendMode();
     }
 }
-static int CodexAtkFrame(Fighter *a, int anim, int a0, int a1, const Atk *d)
+static int CodinhoAtkFrame(Fighter *a, int anim, int a0, int a1, const Atk *d)
 {
     return XAFrame(anim, IaAtkIdx(a, XA_COUNT[anim], a0, a1, d->st, d->ac, d->rc));
 }
-/* explosao verde do golpe final do deploy forcado (efeito sem o Codex, no ponto do impacto) */
+/* explosao verde do golpe final do deploy forcado (efeito sem o Codinho, no ponto do impacto) */
 static struct { bool on; float x, y, t0; int face; } cxBoom;
 #define CX_BOOM_DUR 0.07f /* segundos por quadro da explosao */
-static void DrawCodexBoom(void)
+static void DrawCodinhoBoom(void)
 {
-    if (!cxBoom.on || !texCodex.id) return;
+    if (!cxBoom.on || !texCodinho.id) return;
     int i = (int)((gt - cxBoom.t0) / CX_BOOM_DUR);
     if (i < 0 || i >= XA_COUNT[XA_FX_IMPACT]) { cxBoom.on = false; return; }
     DrawXF(XA_FIRST[XA_FX_IMPACT] + i, cxBoom.x, cxBoom.y, cxBoom.face, XC_SCALE, WHITE, 0);
 }
-static int CodexFrameIdx(Fighter *a)
+static int CodinhoFrameIdx(Fighter *a)
 {
     if (a->st == ST_KO || IaLaunched(a)) return XAFrame(XA_KO, IaFallIdx(a));
     if (a->down)
@@ -1405,19 +1405,19 @@ static int CodexFrameIdx(Fighter *a)
     if (a->st == ST_HIT) return XAFrame(a->hitCrouch ? XA_HIT_CROUCH : XA_HIT, IaHitIdx(a));
     if (a->st == ST_ATK)
     {
-        const Atk *d = &ATK[CH_CODEX][a->atk < AT_SPECIAL ? a->atk : 0];
+        const Atk *d = &ATK[CH_CODINHO][a->atk < AT_SPECIAL ? a->atk : 0];
         switch (a->atk)
         {
-        case AT_LIGHT: return CodexAtkFrame(a, XA_LIGHT, 2, 2, d);     /* 5: gira o ombro, JAB esticado, recolhe */
-        case AT_HEAVY: return CodexAtkFrame(a, XA_KICK, 2, 4, d);      /* 7: joelho, perna esticada no alto (2-4) */
-        case AT_FWDH: return CodexAtkFrame(a, XA_LONG, 3, 4, d);       /* 7: passo, direto muito esticado (3-4) */
-        case AT_UPPER: return CodexAtkFrame(a, XA_UPPER, 3, 5, d);     /* 8: afunda, luva para o alto (3-5), desce */
-        case AT_LOW: return CodexAtkFrame(a, XA_LOWKICK, 3, 4, d);     /* 7: agacha, varre, perna esticada (3-4) */
-        case AT_AIR: return CodexAtkFrame(a, XA_AIR, 2, 3, d);         /* 6: encolhe, martelada descendo (2-3) */
+        case AT_LIGHT: return CodinhoAtkFrame(a, XA_LIGHT, 2, 2, d);     /* 5: gira o ombro, JAB esticado, recolhe */
+        case AT_HEAVY: return CodinhoAtkFrame(a, XA_KICK, 2, 4, d);      /* 7: joelho, perna esticada no alto (2-4) */
+        case AT_FWDH: return CodinhoAtkFrame(a, XA_LONG, 3, 4, d);       /* 7: passo, direto muito esticado (3-4) */
+        case AT_UPPER: return CodinhoAtkFrame(a, XA_UPPER, 3, 5, d);     /* 8: afunda, luva para o alto (3-5), desce */
+        case AT_LOW: return CodinhoAtkFrame(a, XA_LOWKICK, 3, 4, d);     /* 7: agacha, varre, perna esticada (3-4) */
+        case AT_AIR: return CodinhoAtkFrame(a, XA_AIR, 2, 3, d);         /* 6: encolhe, martelada descendo (2-3) */
         case AT_SPECIAL:
         { /* deploy forcado: compila (carga) no preparo; investida com o direto; preso: jab, direto e dois ganchos
              (um soco por golpe da sequencia), puxa as luvas e o golpe final; depois recua */
-            float st = SP_ST[CH_CODEX], ac = SP_AC[CH_CODEX], t = a->atkT;
+            float st = SP_ST[CH_CODINHO], ac = SP_AC[CH_CODINHO], t = a->atkT;
             if (t < st) return XAFrame(XA_CHARGE, 3 + (int)(t / st * 5)); /* o >_ fica verde e a barra enche */
             if (a->caught)
             {
@@ -1858,15 +1858,15 @@ static void DrawCharm(Fighter *a)
     DrawLFC(LILoop(LI_CHARM, gt, 12), (Vector2){a->x, h.y - 18 + 4 * sinf(gt * 5)}, 1, 1.0f, Fade(WHITE, k));
 }
 
-/* ------------------------------------------------------------------ DEEPSEEK: atlas de luta (lutador principal)
+/* ------------------------------------------------------------------ PROFUNDINHO: atlas de luta (lutador principal)
    Baleia azul mestre de kung fu: socos em corrente, chute lateral, palmas com a meia-lua de agua, palma do geiser,
-   rasteira e chute voador. O atlas (iafight_deepseek.h, gerado fora do repositorio a partir das tiras do DEEPSEEK)
+   rasteira e chute voador. O atlas (iafight_profundinho.h, gerado fora do repositorio a partir das tiras do PROFUNDINHO)
    ja vem na escala da luta: desenho em 1x, filtro POINT. Na derrota ele NAO cai: desmaia em pe, ainda em guarda.
    DRAGAO DAS PROFUNDEZAS: medita (carga), parte numa voadora e solta o dragao de agua, um projetil grande que
-   avanca a frente dele e morde (2 acertos; o ultimo derruba). Como projetil, o prisma do Claude reflete. */
-#include "iafight_deepseek.h"
-static Texture2D texDeep;
-#define IAF_DEEP_ALT_TINT ((Color){140, 255, 215, 255}) /* espelho: azul puxado para o verde-agua */
+   avanca a frente dele e morde (2 acertos; o ultimo derruba). Como projetil, o prisma do Claudinho reflete. */
+#include "iafight_profundinho.h"
+static Texture2D texProf;
+#define IAF_PROF_ALT_TINT ((Color){140, 255, 215, 255}) /* espelho: azul puxado para o verde-agua */
 #define DS_DRAGON_LIFE 0.78f  /* tempo do dragao avancando (s); depois se desfaz em ondas */
 #define DS_DRAGON_FADE 0.16f  /* o dragao se desfazendo (quadros 6-7), sem acertar */
 #define DS_DRAGON_VX 780.0f   /* velocidade do dragao (px/s): ~610 px de alcance */
@@ -1886,11 +1886,11 @@ static void DrawDF(int f, float x, float yFeet, int face, float sc, Color tint, 
     float left = face > 0 ? x - e->ax * sc : x - (e->w - e->ax) * sc;
     if (face < 0) src.width = -src.width;
     Rectangle dst = {roundf(left), roundf(yFeet - e->ay * sc), e->w * sc, e->h * sc};
-    DrawTexturePro(texDeep, src, dst, (Vector2){0, 0}, 0, tint);
+    DrawTexturePro(texProf, src, dst, (Vector2){0, 0}, 0, tint);
     if (flash > 0)
     {
         BeginBlendMode(BLEND_ADDITIVE);
-        DrawTexturePro(texDeep, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
+        DrawTexturePro(texProf, src, dst, (Vector2){0, 0}, 0, Fade(WHITE, flash));
         EndBlendMode();
     }
 }
@@ -1901,10 +1901,10 @@ static void DrawDFC(int f, Vector2 c, int face, float sc, Color tint)
     Rectangle src = {e->x, e->y, e->w, e->h};
     float ax = face > 0 ? e->ax : e->w - e->ax;
     if (face < 0) src.width = -src.width;
-    DrawTexturePro(texDeep, src, (Rectangle){roundf(c.x - ax * sc), roundf(c.y - e->ay * sc), e->w * sc, e->h * sc}, (Vector2){0, 0}, 0, tint);
+    DrawTexturePro(texProf, src, (Rectangle){roundf(c.x - ax * sc), roundf(c.y - e->ay * sc), e->w * sc, e->h * sc}, (Vector2){0, 0}, 0, tint);
 }
 /* golpe: preparo usa os quadros [0, a0), ativo [a0, a1], recuperacao o resto */
-static int DeepAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float ac, float rc)
+static int ProfAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float ac, float rc)
 {
     int n = DS_COUNT[anim], i;
     float t = a->atkT;
@@ -1916,15 +1916,15 @@ static int DeepAtkFrame(Fighter *a, int anim, int a0, int a1, float st, float ac
 }
 /* Dragao das Profundezas: medita e a agua sobe (carga, 0-7); na janela ativa, impulso (1) e a voadora (2-5);
    na recuperacao aterrissa derrapando (6) e volta a guarda (7) */
-static int DeepSpecialFrame(Fighter *a)
+static int ProfSpecialFrame(Fighter *a)
 {
-    float t = a->atkT, st = SP_ST[CH_DEEP], ac = SP_AC[CH_DEEP], rc = SP_RC[CH_DEEP];
+    float t = a->atkT, st = SP_ST[CH_PROF], ac = SP_AC[CH_PROF], rc = SP_RC[CH_PROF];
     if (t < st) return DSFrame(DS_CHARGE, (int)(t / st * DS_COUNT[DS_CHARGE]));
     if (t < st + ac) return DSFrame(DS_FLYKICK, 1 + (int)((t - st) / ac * 5));
     return DSFrame(DS_FLYKICK, (t - st - ac) < rc * 0.6f ? 6 : 7);
 }
 /* queda presa a fisica: tranco (0), lancado (1), rola como uma bola (2-4) e fica deitado com as bolhas (5-7) */
-static int DeepKoFrame(Fighter *a)
+static int ProfKoFrame(Fighter *a)
 {
     if (!OnGround(a)) return DSFrame(DS_KO, a->vy < 0 ? 1 : 2);
     float g = a->groundT;
@@ -1933,12 +1933,12 @@ static int DeepKoFrame(Fighter *a)
     if (g < 0.26f) return DSFrame(DS_KO, 5);
     return DSFrame(DS_KO, 6 + ((int)(g * 3) % 2)); /* bolhinhas tontas */
 }
-static int DeepFrameIdx(Fighter *a)
+static int ProfFrameIdx(Fighter *a)
 {
     if (a->st == ST_KO || a->st == ST_LOSE) return DSFrame(DS_LOSE, (int)(a->stT * 8)); /* desmaia EM PE e fica no ultimo quadro */
     if (a->down)
     { /* derrubado; no fim faz o kip-up do kung fu e ajeita a faixa */
-        if (a->downT > 0.36f) return DeepKoFrame(a);
+        if (a->downT > 0.36f) return ProfKoFrame(a);
         return DSFrame(DS_GETUP, (int)((1 - a->downT / 0.36f) * DS_COUNT[DS_GETUP]));
     }
     if (a->st == ST_WIN) return DSFrame(DS_WIN, (int)(a->stT * 8)); /* reverencia do kung fu; o ultimo quadro fica */
@@ -1951,16 +1951,16 @@ static int DeepFrameIdx(Fighter *a)
     }
     if (a->st == ST_ATK)
     {
-        const Atk *d = &ATK[CH_DEEP][a->atk < AT_SPECIAL ? a->atk : 0];
+        const Atk *d = &ATK[CH_PROF][a->atk < AT_SPECIAL ? a->atk : 0];
         switch (a->atk)
         {
-        case AT_LIGHT: return DeepAtkFrame(a, DS_JAB, 1, 4, d->st, d->ac, d->rc);   /* 6: socos em CORRENTE (1-4), guarda */
-        case AT_HEAVY: return DeepAtkFrame(a, DS_KICK, 3, 3, d->st, d->ac, d->rc);  /* 7: ergue a perna (0-2), CHUTE LATERAL (3), recolhe */
-        case AT_FWDH: return DeepAtkFrame(a, DS_LONG, 3, 4, d->st, d->ac, d->rc);   /* 8: puxa as palmas (0-2), PALMAS e meia-lua (3-4), desfaz */
-        case AT_UPPER: return DeepAtkFrame(a, DS_UPPER, 3, 4, d->st, d->ac, d->rc); /* 8: agacha (0-2), PALMA ascendente e GEISER (3-4), desce */
-        case AT_LOW: return DeepAtkFrame(a, DS_LOW, 3, 4, d->st, d->ac, d->rc);     /* 7: abaixa (0-2), RASTEIRA (3-4), volta agachado */
-        case AT_AIR: return DeepAtkFrame(a, DS_AIR, 3, 4, d->st, d->ac, d->rc);     /* 6: CHUTE VOADOR em diagonal (3-4) */
-        case AT_SPECIAL: return DeepSpecialFrame(a);
+        case AT_LIGHT: return ProfAtkFrame(a, DS_JAB, 1, 4, d->st, d->ac, d->rc);   /* 6: socos em CORRENTE (1-4), guarda */
+        case AT_HEAVY: return ProfAtkFrame(a, DS_KICK, 3, 3, d->st, d->ac, d->rc);  /* 7: ergue a perna (0-2), CHUTE LATERAL (3), recolhe */
+        case AT_FWDH: return ProfAtkFrame(a, DS_LONG, 3, 4, d->st, d->ac, d->rc);   /* 8: puxa as palmas (0-2), PALMAS e meia-lua (3-4), desfaz */
+        case AT_UPPER: return ProfAtkFrame(a, DS_UPPER, 3, 4, d->st, d->ac, d->rc); /* 8: agacha (0-2), PALMA ascendente e GEISER (3-4), desce */
+        case AT_LOW: return ProfAtkFrame(a, DS_LOW, 3, 4, d->st, d->ac, d->rc);     /* 7: abaixa (0-2), RASTEIRA (3-4), volta agachado */
+        case AT_AIR: return ProfAtkFrame(a, DS_AIR, 3, 4, d->st, d->ac, d->rc);     /* 6: CHUTE VOADOR em diagonal (3-4) */
+        case AT_SPECIAL: return ProfSpecialFrame(a);
         default: break;
         }
     }
@@ -1982,7 +1982,7 @@ static int DeepFrameIdx(Fighter *a)
     return DSLoop(DS_IDLE, gt, 8);
 }
 /* quadro do dragao: surge do redemoinho (0), avanca em S (1-4), MORDE no acerto (5), se desfaz (6-7) */
-static int DeepDragonFrame(float t, bool biting)
+static int ProfDragonFrame(float t, bool biting)
 {
     if (t >= DS_DRAGON_LIFE) return DSFrame(DS_DRAGON, 6 + (int)((t - DS_DRAGON_LIFE) / DS_DRAGON_FADE * 2));
     if (biting) return DSFrame(DS_DRAGON, 5);
@@ -2006,9 +2006,9 @@ static void DrawAttackTrail(Fighter *a, float jx)
     {
     case AT_LIGHT: cy = a->y - d->top + d->h * 0.5f; r = d->rx * 0.62f; a0 = -16; a1 = 16; break;
     case AT_HEAVY:
-        if (a->ch == CH_CODEX && texCodex.id) { cy = a->y - 95; r = d->rx * 0.7f; a0 = 30; a1 = -6; } /* chute alto do sprite */
-        else if (a->ch == CH_CODEX) { cy = a->y - 120; r = d->rx * 0.8f; a0 = -80; a1 = 35; }  /* martelada descendo */
-        else if (a->ch == CH_CLAUDE) { cy = a->y - 130; r = d->rx * 0.62f; a0 = -14; a1 = 14; } /* empurrao reto */
+        if (a->ch == CH_CODINHO && texCodinho.id) { cy = a->y - 95; r = d->rx * 0.7f; a0 = 30; a1 = -6; } /* chute alto do sprite */
+        else if (a->ch == CH_CODINHO) { cy = a->y - 120; r = d->rx * 0.8f; a0 = -80; a1 = 35; }  /* martelada descendo */
+        else if (a->ch == CH_CLAUDINHO) { cy = a->y - 130; r = d->rx * 0.62f; a0 = -14; a1 = 14; } /* empurrao reto */
         else { cy = a->y - 105; r = d->rx * 0.72f; a0 = 70; a1 = -55; }                          /* chute subindo */
         break;
     case AT_LOW: cy = a->y - 70; r = d->rx * 0.68f; a0 = 20; a1 = 62; break;
@@ -2054,7 +2054,7 @@ static void DrawFighter(Fighter *a)
     float flash = a->flash > 0 ? Clamp(a->flash / 0.12f, 0.0f, 1.0f) * 0.8f : 0;
     float alt = IAF_GROUND_Y - a->y;
     float jx = a->hitShake > 0 ? (Rand01() - 0.5f) * 2 * IAF_HIT_SHAKE_PX : 0; /* tremor no impacto */
-    DrawShadow(a->x, (a->ch == CH_CLAUDE && texClaude.id ? 100 : (a->ch == CH_ANTI && texAnti.id ? 84 : (a->ch == CH_CODEX && texCodex.id ? 84 : (a->ch == CH_IARA && texIara.id ? IRK(62) : (a->ch == CH_AURA && texAura.id ? 66 : (a->ch == CH_LIA && texLia.id ? 58 : (a->ch == CH_DEEP && texDeep.id ? 66 : 46))))))) - fminf(alt, 200) * 0.12f);
+    DrawShadow(a->x, (a->ch == CH_CLAUDINHO && texClaudinho.id ? 100 : (a->ch == CH_GRAV && texGrav.id ? 84 : (a->ch == CH_CODINHO && texCodinho.id ? 84 : (a->ch == CH_IARA && texIara.id ? IRK(62) : (a->ch == CH_AURA && texAura.id ? 66 : (a->ch == CH_LIA && texLia.id ? 58 : (a->ch == CH_PROF && texProf.id ? 66 : 46))))))) - fminf(alt, 200) * 0.12f);
     if (a->ch == CH_IARA && texIara.id && alt > 30 && a->st != ST_KO)
     { /* no ar a poca fica no chao: aneis de agua embaixo dela */
         float k = Clamp(1 - alt / 420, 0.3f, 1.0f);
@@ -2069,13 +2069,13 @@ static void DrawFighter(Fighter *a)
         {
             float gx = a->x - a->face * k * 34, al = 0.32f / k;
             if (a->ch == CH_ELIRA) { float yo; DrawEF(EliraFrameIdx(a, &yo), gx, a->y, a->face, 1.0f, Fade(c, al), 0); }
-            else if (a->ch == CH_CLAUDE && texClaude.id) DrawCF(ClaudeFrameIdx(a), gx, a->y, a->face, CL_SCALE, Fade(c, al), 0);
-            else if (a->ch == CH_ANTI && texAnti.id) DrawAF(AntiFrameIdx(a), gx, a->y - AntiHover(a), a->face, AG_SCALE, Fade(c, al), 0);
-            else if (a->ch == CH_CODEX && texCodex.id) DrawXF(CodexFrameIdx(a), gx, a->y, a->face, XC_SCALE, Fade(c, al), 0);
+            else if (a->ch == CH_CLAUDINHO && texClaudinho.id) DrawCF(ClaudinhoFrameIdx(a), gx, a->y, a->face, CL_SCALE, Fade(c, al), 0);
+            else if (a->ch == CH_GRAV && texGrav.id) DrawAF(GravFrameIdx(a), gx, a->y - GravHover(a), a->face, AG_SCALE, Fade(c, al), 0);
+            else if (a->ch == CH_CODINHO && texCodinho.id) DrawXF(CodinhoFrameIdx(a), gx, a->y, a->face, XC_SCALE, Fade(c, al), 0);
             else if (a->ch == CH_IARA && texIara.id) DrawIRF(IaraFrameIdx(a), gx, a->y, a->face, IR_DRAW, Fade(c, al), 0);
             else if (a->ch == CH_AURA && texAura.id) DrawUF(AuraFrameIdx(a), gx, a->y, a->face, 1.0f, Fade(c, al), 0);
             else if (a->ch == CH_LIA && texLia.id) DrawLF(LiaFrameIdx(a), gx, a->y, a->face, 1.0f, Fade(c, al), 0);
-            else if (a->ch == CH_DEEP && texDeep.id) DrawDF(DeepFrameIdx(a), gx, a->y, a->face, 1.0f, Fade(c, al), 0);
+            else if (a->ch == CH_PROF && texProf.id) DrawDF(ProfFrameIdx(a), gx, a->y, a->face, 1.0f, Fade(c, al), 0);
         }
         for (int l = 0; l < 6; l++)
         {
@@ -2109,9 +2109,9 @@ static void DrawFighter(Fighter *a)
         }
         DrawEF(f, x, a->y + yoff, a->face, 1.0f, tint, fl);
     }
-    else if (a->ch == CH_CLAUDE && texClaude.id) DrawCF(ClaudeFrameIdx(a), a->x + jx, a->y, a->face, CL_SCALE, a->alt ? IAF_CLAUDE_ALT_TINT : WHITE, flash);
-    else if (a->ch == CH_ANTI && texAnti.id) DrawAF(AntiFrameIdx(a), a->x + jx, a->y - AntiHover(a), a->face, AG_SCALE, a->alt ? IAF_ANTI_ALT_TINT : WHITE, flash);
-    else if (a->ch == CH_CODEX && texCodex.id) DrawXF(CodexFrameIdx(a), a->x + jx, a->y, a->face, XC_SCALE, a->alt ? IAF_CODEX_ALT_TINT : WHITE, flash);
+    else if (a->ch == CH_CLAUDINHO && texClaudinho.id) DrawCF(ClaudinhoFrameIdx(a), a->x + jx, a->y, a->face, CL_SCALE, a->alt ? IAF_CLAUDINHO_ALT_TINT : WHITE, flash);
+    else if (a->ch == CH_GRAV && texGrav.id) DrawAF(GravFrameIdx(a), a->x + jx, a->y - GravHover(a), a->face, AG_SCALE, a->alt ? IAF_GRAV_ALT_TINT : WHITE, flash);
+    else if (a->ch == CH_CODINHO && texCodinho.id) DrawXF(CodinhoFrameIdx(a), a->x + jx, a->y, a->face, XC_SCALE, a->alt ? IAF_CODINHO_ALT_TINT : WHITE, flash);
     else if (a->ch == CH_IARA && texIara.id)
     {
         IaraDrawLowWhip(a, jx); /* o chicote sai de tras da cauda */
@@ -2122,7 +2122,7 @@ static void DrawFighter(Fighter *a)
     {
         DrawLF(LiaFrameIdx(a), a->x + jx, a->y, a->face, 1.0f, a->alt ? IAF_LIA_ALT_TINT : WHITE, flash);
     }
-    else if (a->ch == CH_DEEP && texDeep.id) DrawDF(DeepFrameIdx(a), a->x + jx, a->y, a->face, 1.0f, a->alt ? IAF_DEEP_ALT_TINT : WHITE, flash);
+    else if (a->ch == CH_PROF && texProf.id) DrawDF(ProfFrameIdx(a), a->x + jx, a->y, a->face, 1.0f, a->alt ? IAF_PROF_ALT_TINT : WHITE, flash);
     else
     {
         Pose p = PoseFor(a);
@@ -2130,30 +2130,30 @@ static void DrawFighter(Fighter *a)
         DrawPuppet(a->ch, a->x + jx, a->y, a->face, 1.0f, p, flash, a->vx);
         g_altPal = false;
     }
-    if (!(a->ch == CH_CLAUDE && texClaude.id) && !(a->ch == CH_ANTI && texAnti.id) && !(a->ch == CH_IARA && texIara.id) && !(a->ch == CH_AURA && texAura.id) && !(a->ch == CH_LIA && texLia.id) && !(a->ch == CH_DEEP && texDeep.id)) DrawAttackTrail(a, jx); /* os golpes do Antigravity, da Iara, da AURA_67, da LIA e do DEEPSEEK ja trazem o rastro no desenho */
-    /* defesa das IAs: placa hexagonal na frente (a Elira e o Antigravity tem quadros proprios) */
-    if (a->st == ST_BLOCK && a->ch != CH_ELIRA && !(a->ch == CH_CLAUDE && texClaude.id) && !(a->ch == CH_ANTI && texAnti.id) && !(a->ch == CH_IARA && texIara.id) && !(a->ch == CH_AURA && texAura.id) && !(a->ch == CH_LIA && texLia.id) && !(a->ch == CH_DEEP && texDeep.id)) /* a Iara ergue a parede de agua; a AURA_67 cruza os ossos; a LIA ergue o fichario; o DEEPSEEK cruza as nadadeiras */
+    if (!(a->ch == CH_CLAUDINHO && texClaudinho.id) && !(a->ch == CH_GRAV && texGrav.id) && !(a->ch == CH_IARA && texIara.id) && !(a->ch == CH_AURA && texAura.id) && !(a->ch == CH_LIA && texLia.id) && !(a->ch == CH_PROF && texProf.id)) DrawAttackTrail(a, jx); /* os golpes do Gravinho, da Iara, da AURA_67, da LIA e do PROFUNDINHO ja trazem o rastro no desenho */
+    /* defesa das IAs: placa hexagonal na frente (a Elira e o Gravinho tem quadros proprios) */
+    if (a->st == ST_BLOCK && a->ch != CH_ELIRA && !(a->ch == CH_CLAUDINHO && texClaudinho.id) && !(a->ch == CH_GRAV && texGrav.id) && !(a->ch == CH_IARA && texIara.id) && !(a->ch == CH_AURA && texAura.id) && !(a->ch == CH_LIA && texLia.id) && !(a->ch == CH_PROF && texProf.id)) /* a Iara ergue a parede de agua; a AURA_67 cruza os ossos; a LIA ergue o fichario; o PROFUNDINHO cruza as nadadeiras */
     {
         Color c = FCol(a);
         float cy = a->crouch ? a->y - 60 : a->y - 120, cx = a->x + a->face * 52;
-        if (a->ch == CH_CLAUDE && texClaude.id) { cy = a->crouch ? a->y - 68 : a->y - 105; cx = a->x + a->face * 130; } /* na frente do braco erguido */
-        if (a->ch == CH_CODEX && texCodex.id) { cy = a->crouch ? a->y - 80 : a->y - 112; cx = a->x + a->face * (XC_FRONT + 22); } /* na frente das luvas */
+        if (a->ch == CH_CLAUDINHO && texClaudinho.id) { cy = a->crouch ? a->y - 68 : a->y - 105; cx = a->x + a->face * 130; } /* na frente do braco erguido */
+        if (a->ch == CH_CODINHO && texCodinho.id) { cy = a->crouch ? a->y - 80 : a->y - 112; cx = a->x + a->face * (XC_FRONT + 22); } /* na frente das luvas */
         DrawPoly((Vector2){cx, cy}, 6, 40, 0, Fade(c, 0.18f));
         DrawPolyLinesEx((Vector2){cx, cy}, 6, 40, 0, 3, Fade(c, 0.85f));
         DrawPolyLinesEx((Vector2){cx, cy}, 6, 28, 0, 1.5f, Fade(c, 0.5f));
     }
-    /* Claude: o cristal e o feixe ja vem no desenho; so o leque de luz do impacto (6 quadros) e desenhado a parte */
-    if (a->ch == CH_CLAUDE && texClaude.id && a->st == ST_ATK && a->atk == AT_SPECIAL)
+    /* Claudinho: o cristal e o feixe ja vem no desenho; so o leque de luz do impacto (6 quadros) e desenhado a parte */
+    if (a->ch == CH_CLAUDINHO && texClaudinho.id && a->st == ST_ATK && a->atk == AT_SPECIAL)
     {
-        float since = a->atkT - (SP_ST[CH_CLAUDE] + SP_AC[CH_CLAUDE]);
+        float since = a->atkT - (SP_ST[CH_CLAUDINHO] + SP_AC[CH_CLAUDINHO]);
         if (since >= 0 && since < CL_IMPACT_TIME)
-            DrawCF(CAFrame(CA_IMPACT, (int)(since / CL_IMPACT_TIME * CA_COUNT[CA_IMPACT])), a->x + jx, a->y, a->face, CL_SCALE, a->alt ? IAF_CLAUDE_ALT_TINT : WHITE, 0);
+            DrawCF(CAFrame(CA_IMPACT, (int)(since / CL_IMPACT_TIME * CA_COUNT[CA_IMPACT])), a->x + jx, a->y, a->face, CL_SCALE, a->alt ? IAF_CLAUDINHO_ALT_TINT : WHITE, 0);
     }
-    /* Claude (sem o atlas): prisma refletor desenhado no codigo */
-    if (a->ch == CH_CLAUDE && !texClaude.id && a->st == ST_ATK && a->atk == AT_SPECIAL)
+    /* Claudinho (sem o atlas): prisma refletor desenhado no codigo */
+    if (a->ch == CH_CLAUDINHO && !texClaudinho.id && a->st == ST_ATK && a->atk == AT_SPECIAL)
     {
-        float t = a->atkT, st = SP_ST[CH_CLAUDE], ac = SP_AC[CH_CLAUDE];
-        float vis = t < st ? t / st : (t < st + ac ? 1 : 1 - (t - st - ac) / SP_RC[CH_CLAUDE]);
+        float t = a->atkT, st = SP_ST[CH_CLAUDINHO], ac = SP_AC[CH_CLAUDINHO];
+        float vis = t < st ? t / st : (t < st + ac ? 1 : 1 - (t - st - ac) / SP_RC[CH_CLAUDINHO]);
         float cx = a->x + a->face * CL_FRONT, cy = a->y - 120;
         Color amb = C_AMBER;
         Vector2 pts[6];
@@ -2175,7 +2175,7 @@ static void DrawFighter(Fighter *a)
     }
     if (a->beamT > 0)
     { /* feixe de resposta do prisma */
-        Vector2 o = (Vector2){a->x + a->face * CL_FRONT, a->y - (texClaude.id ? CL_CRYSTAL_Y : 120.0f)};
+        Vector2 o = (Vector2){a->x + a->face * CL_FRONT, a->y - (texClaudinho.id ? CL_CRYSTAL_Y : 120.0f)};
         Color bands[3] = {{255, 140, 100, 255}, {255, 220, 130, 255}, {255, 255, 255, 255}};
         for (int i = 0; i < 3; i++)
             DrawLineEx(Vector2Add(o, (Vector2){0, (i - 1) * 6}), Vector2Add(a->beamTo, (Vector2){0, (i - 1) * 10}), (10 - i * 3) * (a->beamT / 0.35f) + 1, Fade(bands[i], a->beamT / 0.35f));
@@ -2219,9 +2219,9 @@ static bool cpu[2] = {false, true};
 /* TREINO: o jogador escolhe o lutador e o boneco; vida infinita, carga cheia, cronometro parado */
 static bool trainMode = false;
 static int trainPick = 0;           /* selecao do treino: 0 = lutador, 1 = boneco */
-static int trainDummy = CH_CLAUDE;  /* lutador do boneco */
+static int trainDummy = CH_CLAUDINHO;  /* lutador do boneco */
 static int soloPick = 0;            /* selecao 1 x CPU: 0 = 1P, 1 = CPU (oponente inicial) */
-static int cpuCh = CH_CLAUDE;       /* lutador inicial da CPU no arcade */
+static int cpuCh = CH_CLAUDINHO;       /* lutador inicial da CPU no arcade */
 static float soloReadyT = 0;        /* > 0: mostra o P2/CPU/BONECO sorteado antes de ir para a arena */
 static int dummyMode = 0;           /* boneco: 0 parado, 1 defende sempre, 2 pula, 3 luta (a IA joga com ele) */
 #define DUMMY_MODES 4
@@ -2241,21 +2241,21 @@ static float AtkTotal(Fighter *a)
 }
 static Rectangle Hurt(Fighter *a)
 {
-    float w = a->ch == CH_CODEX ? 84 : (a->ch == CH_ELIRA ? 90 : 70), h = a->crouch ? (a->ch == CH_ELIRA ? 128 : 128) : (a->ch == CH_ELIRA ? 205 : 200); /* Elira (guarda de 214): como a LIA, quase a altura toda */
+    float w = a->ch == CH_CODINHO ? 84 : (a->ch == CH_ELIRA ? 90 : 70), h = a->crouch ? (a->ch == CH_ELIRA ? 128 : 128) : (a->ch == CH_ELIRA ? 205 : 200); /* Elira (guarda de 214): como a LIA, quase a altura toda */
     float lift = 0; /* a caixa sobe junto com o desenho que flutua */
-    if (a->ch == CH_CLAUDE) { w = 186; h = a->crouch ? 108 : 150; } /* mascote 6x: tronco ~180 px de largura, ~145 de altura */
-    if (a->ch == CH_ANTI) { w = 148; h = a->crouch ? 124 : 164; lift = AntiHover(a); } /* "A" em escala 2x (~180x164 na tela), flutuando ~13 px */
-    if (a->ch == CH_CODEX) { w = 130; h = a->crouch ? 150 : 198; }  /* nuvem do sprite (~157 de largura; as bordas fofas nao contam) */
+    if (a->ch == CH_CLAUDINHO) { w = 186; h = a->crouch ? 108 : 150; } /* mascote 6x: tronco ~180 px de largura, ~145 de altura */
+    if (a->ch == CH_GRAV) { w = 148; h = a->crouch ? 124 : 164; lift = GravHover(a); } /* "A" em escala 2x (~180x164 na tela), flutuando ~13 px */
+    if (a->ch == CH_CODINHO) { w = 130; h = a->crouch ? 150 : 198; }  /* nuvem do sprite (~157 de largura; as bordas fofas nao contam) */
     if (a->ch == CH_IARA) { w = IRK(100); h = IRK(a->crouch ? 130 : 205); } /* tronco, cauda e poca (~210 x IAF_IARA_ESCALA com o cabelo) */
     if (a->ch == CH_LIA) { w = 90; h = a->crouch ? 168 : 215; }
-    if (a->ch == CH_DEEP) { w = 96; h = a->crouch ? 150 : 200; } /* corpo redondo, sem as pontas da faixa (guarda de 200) */ /* corpo sem o cabelo solto atras (guarda de 214) */
+    if (a->ch == CH_PROF) { w = 96; h = a->crouch ? 150 : 200; } /* corpo redondo, sem as pontas da faixa (guarda de 200) */ /* corpo sem o cabelo solto atras (guarda de 214) */
     if (a->ch == CH_AURA) { w = 96; h = a->crouch ? 146 : 214; } /* caveira (~110 de largura) e os bracos embaixo, do topo (228) ao chao */
     if (a->down || a->st == ST_KO) h = 40;
     return (Rectangle){a->x - w / 2, a->y - lift - h, w, h};
 }
 /* meia largura do corpo para nao se sobreporem: o tronco do sprite (colunas com pelo menos 35% da
    altura), sem canhao, bracos e cabelo, que podem passar na frente do oponente */
-static float BodyHalf(Fighter *a) { return a->ch == CH_CLAUDE ? 90.0f : (a->ch == CH_ANTI ? 72.0f : (a->ch == CH_CODEX ? 70.0f : (a->ch == CH_IARA ? IRK(50.0f) : (a->ch == CH_AURA ? 54.0f : (a->ch == CH_LIA ? 48.0f : (a->ch == CH_DEEP ? 50.0f : 45.0f)))))); } /* Elira: 45 (guarda de 214) */
+static float BodyHalf(Fighter *a) { return a->ch == CH_CLAUDINHO ? 90.0f : (a->ch == CH_GRAV ? 72.0f : (a->ch == CH_CODINHO ? 70.0f : (a->ch == CH_IARA ? IRK(50.0f) : (a->ch == CH_AURA ? 54.0f : (a->ch == CH_LIA ? 48.0f : (a->ch == CH_PROF ? 50.0f : 45.0f)))))); } /* Elira: 45 (guarda de 214) */
 static bool Overlap(Rectangle a, Rectangle b) { return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height; }
 static bool OnGround(Fighter *a) { return a->y >= IAF_GROUND_Y - 0.5f; }
 static void SetState(Fighter *a, FState s) { a->st = s; a->stT = 0; }
@@ -2286,14 +2286,14 @@ static void KO(Fighter *d, int dir)
     d->hp = 0;
     SetState(d, ST_KO);
     d->vx = dir * 380; d->vy = -520; d->crouch = false; d->guard = false;
-    if (d->ch == CH_DEEP) { d->vx = dir * 140; d->vy = fmaxf(d->vy, 0); d->down = false; } /* o DEEPSEEK nao cai: cambaleia e desmaia em pe */
+    if (d->ch == CH_PROF) { d->vx = dir * 140; d->vy = fmaxf(d->vy, 0); d->down = false; } /* o PROFUNDINHO nao cai: cambaleia e desmaia em pe */
     hitstop = 0.18f; shake = 0.4f;
     PlaySfx(SFX_KO);
 }
 static bool PrismActive(Fighter *d)
 {
-    if (d->ch != CH_CLAUDE || d->st != ST_ATK || d->atk != AT_SPECIAL || d->countered) return false;
-    return d->atkT >= SP_ST[CH_CLAUDE] * 0.5f && d->atkT < SP_ST[CH_CLAUDE] + SP_AC[CH_CLAUDE];
+    if (d->ch != CH_CLAUDINHO || d->st != ST_ATK || d->atk != AT_SPECIAL || d->countered) return false;
+    return d->atkT >= SP_ST[CH_CLAUDINHO] * 0.5f && d->atkT < SP_ST[CH_CLAUDINHO] + SP_AC[CH_CLAUDINHO];
 }
 static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float push, int type, Vector2 at, bool unblockable, bool launch);
 static bool g_projHit = false; /* acerto do nucleo da rajada (durante ApplyHit) */
@@ -2311,7 +2311,7 @@ static void PrismCounter(Fighter *cl, Fighter *att)
     cl->countered = true;
     cl->beamT = 0.35f;
     cl->beamTo = (Vector2){att->x, att->y - 110};
-    cl->atkT = SP_ST[CH_CLAUDE] + SP_AC[CH_CLAUDE]; /* vai para a recuperacao */
+    cl->atkT = SP_ST[CH_CLAUDINHO] + SP_AC[CH_CLAUDINHO]; /* vai para a recuperacao */
     PlaySfx(SFX_SP_FIRE);
     AddText((Vector2){cl->x, cl->y - 250}, "REFLEXÃO!", C_AMBER, 26);
     ApplyHit(cl, att, CL_PRISM_COUNTER_DMG, 0.6f, 420, 0, (Vector2){att->x, att->y - 110}, true, true);
@@ -2386,7 +2386,7 @@ static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float pu
 /* RAJADA TEMPORAL (raio): na janela ativa sai da boca do canhao um raio grosso e reto ate a borda da arena, no lado
    para onde a Elira olha. Acerta quem estiver na linha a cada EL_BEAM_TICK (EL_BEAM_HITS acertos de EL_BEAM_DMG;
    com o desconto de combo, o total fica abaixo dos 3 x 55 da rajada antiga); defendido, cada acerto tira 12%.
-   O prisma do Claude ANULA o raio: o feixe para no prisma e nao acerta. Projeteis inimigos na linha se desfazem. */
+   O prisma do Claudinho ANULA o raio: o feixe para no prisma e nao acerta. Projeteis inimigos na linha se desfazem. */
 #define EL_BEAM_TICK 0.10f
 #define EL_BEAM_HITS 5
 #define EL_BEAM_DMG 27.0f
@@ -2563,16 +2563,16 @@ static void UpdateSpecial(Fighter *a, Fighter *o, float dt)
         if (t >= st && t < st + ac) UpdateBeam(a, o, dt);
         else beam[Idx(a)].on = false;
         break;
-    case CH_CLAUDE:
+    case CH_CLAUDINHO:
         if (t >= st + ac && !a->spawned && !a->countered)
         { /* sem ataque para refletir: pulso curto de luz */
             a->spawned = true;
-            HitSparks((Vector2){a->x + a->face * CL_FRONT, a->y - (texClaude.id ? CL_CRYSTAL_Y : 120.0f)}, C_AMBER, 14, 300);
+            HitSparks((Vector2){a->x + a->face * CL_FRONT, a->y - (texClaudinho.id ? CL_CRYSTAL_Y : 120.0f)}, C_AMBER, 14, 300);
             PlaySfx(SFX_SP_FIRE);
-            if ((texClaude.id ? ((o->x - a->x) * a->face > -40 && fabsf(o->x - a->x) < CL_BEAM_REACH) : fabsf(o->x - a->x) < CL_FRONT + 96) && fabsf(o->y - a->y) < 140) ApplyHit(a, o, 60, 0.35f, 260, 0, (Vector2){o->x, o->y - 120}, false, false);
+            if ((texClaudinho.id ? ((o->x - a->x) * a->face > -40 && fabsf(o->x - a->x) < CL_BEAM_REACH) : fabsf(o->x - a->x) < CL_FRONT + 96) && fabsf(o->y - a->y) < 140) ApplyHit(a, o, 60, 0.35f, 260, 0, (Vector2){o->x, o->y - 120}, false, false);
         }
         break;
-    case CH_CODEX:
+    case CH_CODINHO:
         if (t >= st && t < st + ac && !a->caught)
         {
             a->vx = a->face * 1150;
@@ -2606,7 +2606,7 @@ static void UpdateSpecial(Fighter *a, Fighter *o, float dt)
             a->atkT = fminf(a->atkT, st + ac - 0.01f); /* segura a janela enquanto a sequencia roda */
             a->spT += dt;
             o->x = a->x + a->face * fmaxf(104, BodyHalf(a) + BodyHalf(o) + 4); /* preso na frente da nuvem, sem atravessar */
-            if (o->x > IAF_WALL_R) { a->x -= o->x - IAF_WALL_R; o->x = IAF_WALL_R; } /* na parede, quem recua e o Codex */
+            if (o->x > IAF_WALL_R) { a->x -= o->x - IAF_WALL_R; o->x = IAF_WALL_R; } /* na parede, quem recua e o Codinho */
             if (o->x < IAF_WALL_L) { a->x += IAF_WALL_L - o->x; o->x = IAF_WALL_L; }
             if (o->st == ST_HIT) o->stun = fmaxf(o->stun, 0.2f);
             static const char *W[] = {"COMPILA", "LINKA", "TESTA", "EMPACOTA"};
@@ -2701,7 +2701,7 @@ static void UpdateSpecial(Fighter *a, Fighter *o, float dt)
             }
         }
         break;
-    case CH_DEEP:
+    case CH_PROF:
         if (t < st && t > st * 0.35f && (int)(t * 60) % 3 == 0) /* meditando: a agua sobe em espiral e bolhas */
             AddPart((Vector2){a->x + (Rand01() - 0.5f) * 110, a->y - 8}, (Vector2){(Rand01() - 0.5f) * 50, -150 - Rand01() * 120}, 0.5f, 2 + Rand01() * 3, Rand01() < 0.6f ? DS_WATER : C_WHITE, 1);
         if (t >= st && !a->spawned)
@@ -2709,7 +2709,7 @@ static void UpdateSpecial(Fighter *a, Fighter *o, float dt)
             a->spawned = true;
             SpawnDragon(a);
             PlaySfx(SFX_SP_FIRE);
-            AddText((Vector2){a->x, a->y - 250}, "DRAGÃO DAS PROFUNDEZAS!", CHCOL[CH_DEEP], 22);
+            AddText((Vector2){a->x, a->y - 250}, "DRAGÃO DAS PROFUNDEZAS!", CHCOL[CH_PROF], 22);
         }
         if (t >= st && t < st + ac)
         { /* voadora: avanca atras do dragao ate encostar no oponente */
@@ -2719,7 +2719,7 @@ static void UpdateSpecial(Fighter *a, Fighter *o, float dt)
         }
         else if (t >= st + ac) a->vx *= 0.85f; /* aterrissa derrapando */
         break;
-    case CH_ANTI:
+    case CH_GRAV:
         if (t >= st && !a->spawned)
         {
             a->spawned = true;
@@ -2791,7 +2791,7 @@ static void ChainStun(Fighter *a, Fighter *o)
 static void StartAtk(Fighter *a, AtkKind k)
 {
     a->atk = k; a->atkT = 0; a->hitDone = false; a->spawned = false; a->caught = false; a->countered = false;
-    a->spHits = 0; /* so o desenho do especial do Codex le depois da sequencia */
+    a->spHits = 0; /* so o desenho do especial do Codinho le depois da sequencia */
     a->chain = k == AT_LIGHT ? 1 : 0; a->cancelT = 0;
     if (a->st != ST_JUMP) a->vx = 0;
     SetState(a, ST_ATK);
@@ -2922,12 +2922,12 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
             const Atk *d = &ATK[a->ch][a->atk];
             float win = d->st + d->ac, t0 = a->atkT - dt;
             float adv = a->atk == AT_LIGHT ? IAF_LUNGE_LIGHT : (a->atk == AT_HEAVY ? IAF_LUNGE_HEAVY : (a->atk == AT_FWDH ? IAF_LUNGE_FWDH : (a->atk == AT_UPPER ? IAF_LUNGE_LIGHT : IAF_LUNGE_LOW)));
-            if (a->ch == CH_CODEX) adv *= XC_LUNGE_MULT; /* pressao curta: entra no golpe com o corpo todo */
+            if (a->ch == CH_CODINHO) adv *= XC_LUNGE_MULT; /* pressao curta: entra no golpe com o corpo todo */
             if (a->ch == CH_ELIRA) adv *= IAF_ELIRA_LUNGE_MUL; /* arte com pouco movimento: avanca mais */
             if (t0 < win) a->x += a->face * adv * fminf(dt, win - t0) / win;
         }
-        if (ground && a->ch == CH_CLAUDE && (a->atk == AT_HEAVY || (a->atk == AT_FWDH && !texClaude.id)) && OnGround(o) && o->st != ST_KO) /* o soco longo do desenho novo estica ~530 px: nao recua */
-        { /* o punho/pe do sprite vai ate CL_STRIKE_REACH: colado, o Claude recua no preparo para o golpe
+        if (ground && a->ch == CH_CLAUDINHO && (a->atk == AT_HEAVY || (a->atk == AT_FWDH && !texClaudinho.id)) && OnGround(o) && o->st != ST_KO) /* o soco longo do desenho novo estica ~530 px: nao recua */
+        { /* o punho/pe do sprite vai ate CL_STRIKE_REACH: colado, o Claudinho recua no preparo para o golpe
              terminar dentro do corpo do oponente em vez de atravessa-lo (na parede, quem recua e o oponente) */
             const Atk *d = &ATK[a->ch][a->atk];
             float need = CL_STRIKE_REACH - BodyHalf(o) - 6, dist = (o->x - a->x) * a->face;
@@ -2962,7 +2962,7 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
                     Vector2 at = (Vector2){o->x - a->face * (Hurt(o).width * 0.5f - 7), top + d->h * 0.5f}; /* na borda de quem apanha */
                     bool up = a->atk == AT_UPPER;
                     float sc = a->chain == 2 ? IAF_CHAIN_SCALE2 : (a->chain == 3 ? IAF_CHAIN_SCALE3 : 1.0f); /* dano do combo escalonado */
-                    ApplyHit(a, o, d->dmg * sc, d->stun, d->push, d->type, at, false, up || (a->atk == AT_HEAVY && a->ch == CH_CLAUDE && !OnGround(o)));
+                    ApplyHit(a, o, d->dmg * sc, d->stun, d->push, d->type, at, false, up || (a->atk == AT_HEAVY && a->ch == CH_CLAUDINHO && !OnGround(o)));
                     if (o->st == ST_HIT && (a->chain == 1 || a->chain == 2)) a->cancelT = IAF_CHAIN_WINDOW;
                     if (o->st == ST_HIT && a->chain == 3) AddText((Vector2){o->x, o->y - 250}, "COMBO!", C_AMBER, 30);
                     if (up && o->st == ST_HIT) o->vy = -IAF_UPPER_LAUNCH; /* acertou (nao defendeu): sobe mais */
@@ -2975,13 +2975,13 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
             else SetState(a, ST_IDLE);
             a->atk = AT_NONE;
         }
-        /* pousou: o aereo acaba; a pisada do Antigravity (que mergulha) termina a recuperacao no chao, senao
+        /* pousou: o aereo acaba; a pisada do Gravinho (que mergulha) termina a recuperacao no chao, senao
            pular e pisar colado acertava a cada 8 quadros, antes de o oponente sair do atordoamento */
-        if (a->atk == AT_AIR && ground && a->vy >= 0 && a->stT > 0.05f && !(a->ch == CH_ANTI && a->atkT < AtkTotal(a))) { SetState(a, ST_IDLE); a->atk = AT_NONE; }
+        if (a->atk == AT_AIR && ground && a->vy >= 0 && a->stT > 0.05f && !(a->ch == CH_GRAV && a->atkT < AtkTotal(a))) { SetState(a, ST_IDLE); a->atk = AT_NONE; }
         else if (a->atk == AT_AIR && ground && a->vy >= 0) a->vx = 0; /* pisada: parada no chao ate recuperar */
         if (a->atk != AT_SPECIAL && a->atk != AT_AIR && ground) a->vx *= 1 - 10 * dt;
-        if (a->atk == AT_SPECIAL && a->ch != CH_CODEX) a->vx *= 1 - 10 * dt;
-        if (a->atk == AT_SPECIAL && a->ch == CH_CODEX && a->atkT > SP_ST[CH_CODEX] + SP_AC[CH_CODEX]) a->vx *= 1 - 12 * dt;
+        if (a->atk == AT_SPECIAL && a->ch != CH_CODINHO) a->vx *= 1 - 10 * dt;
+        if (a->atk == AT_SPECIAL && a->ch == CH_CODINHO && a->atkT > SP_ST[CH_CODINHO] + SP_AC[CH_CODINHO]) a->vx *= 1 - 12 * dt;
     }
     break;
     case ST_JUMP:
@@ -2994,13 +2994,13 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
         if ((in.lightP || in.heavyP) && !a->airAtkUsed)
         {
             a->airAtkUsed = true; a->atk = AT_AIR; a->atkT = 0; a->hitDone = false; a->st = ST_ATK; a->stT = 0;
-            if (a->ch == CH_ANTI) a->vy = fmaxf(a->vy, IAF_ANTI_SLAM_VY); /* ground slam: mergulha com a gravidade */
+            if (a->ch == CH_GRAV) a->vy = fmaxf(a->vy, IAF_GRAV_SLAM_VY); /* ground slam: mergulha com a gravidade */
         }
         break;
     default: /* parado / andando / agachado */
         a->crouch = ground && in.down;
         if (in.grabP && CanGrab(a, o)) { StartGrab(a, o); break; } /* fora de alcance, sai o golpe fraco */
-        if (in.specialP && a->meter >= IAF_SPECIAL_COST && !(a->ch == CH_ANTI && well.on)) { a->meter -= IAF_SPECIAL_COST; a->crouch = false; StartAtk(a, AT_SPECIAL); PlaySfx(SFX_SP_CHARGE); break; }
+        if (in.specialP && a->meter >= IAF_SPECIAL_COST && !(a->ch == CH_GRAV && well.on)) { a->meter -= IAF_SPECIAL_COST; a->crouch = false; StartAtk(a, AT_SPECIAL); PlaySfx(SFX_SP_CHARGE); break; }
         if (in.lightP) { StartAtk(a, a->crouch ? AT_LOW : AT_LIGHT); break; }
         if (in.heavyP)
         { /* agachado: rasteira; cima: uppercut; frente: soco longo; parado: forte */
@@ -3027,7 +3027,7 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
         if (a->crouch) { if (a->st != ST_CROUCH) SetState(a, ST_CROUCH); a->vx = 0; }
         else if (holdFwd || holdBack)
         {
-            float sp = a->ch == CH_ANTI ? 290 : (a->ch == CH_CODEX ? 300 : (a->ch == CH_AURA ? 285 : (a->ch == CH_LIA ? 262 : (a->ch == CH_DEEP ? 265 : 255)))); /* a AURA_67 flutua mais solta; a LIA anda de passarela; o DEEPSEEK em passos curtos de kung fu */
+            float sp = a->ch == CH_GRAV ? 290 : (a->ch == CH_CODINHO ? 300 : (a->ch == CH_AURA ? 285 : (a->ch == CH_LIA ? 262 : (a->ch == CH_PROF ? 265 : 255)))); /* a AURA_67 flutua mais solta; a LIA anda de passarela; o PROFUNDINHO em passos curtos de kung fu */
             a->vx = holdFwd ? a->face * sp : -a->face * sp * 0.8f;
             if (a->st != ST_WALK) SetState(a, ST_WALK);
         }
@@ -3057,9 +3057,9 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
     if (!held)
     {
         float g = IAF_GRAVITY;
-        if (a->ch == CH_ANTI && a->st == ST_JUMP && !ground && in.up && a->vy > 0 && a->hoverT < 0.9f) { g = IAF_GRAVITY * 0.12f; a->hoverT += dt; } /* plana */
+        if (a->ch == CH_GRAV && a->st == ST_JUMP && !ground && in.up && a->vy > 0 && a->hoverT < 0.9f) { g = IAF_GRAVITY * 0.12f; a->hoverT += dt; } /* plana */
         if (!ground || a->vy < 0) a->vy += g * dt;
-        if (a->ch == CH_ANTI && a->st == ST_JUMP && !ground && in.up && a->vy > 120 && a->hoverT < 0.9f) a->vy = 120;
+        if (a->ch == CH_GRAV && a->st == ST_JUMP && !ground && in.up && a->vy > 120 && a->hoverT < 0.9f) a->vy = 120;
         a->x += a->vx * dt;
         a->y += a->vy * dt;
         if (a->y >= IAF_GROUND_Y)
@@ -3249,9 +3249,9 @@ static void DrawProjectiles(void)
         if (!p->on) continue;
         int face = p->vx > 0 ? 1 : -1;
         Color tint = p->reflected ? (Color){255, 210, 140, 255} : WHITE;
-        if (p->dragon && texDeep.id)
+        if (p->dragon && texProf.id)
         { /* dragao de agua: avanca em S, morde no acerto e se desfaz; levemente translucido */
-            DrawDFC(DeepDragonFrame(p->t, p->hitCd > 0.04f), (Vector2){p->x, p->y + 4 * sinf(p->t * 8)}, face, 1.0f, Fade(tint, 0.92f));
+            DrawDFC(ProfDragonFrame(p->t, p->hitCd > 0.04f), (Vector2){p->x, p->y + 4 * sinf(p->t * 8)}, face, 1.0f, Fade(tint, 0.92f));
             continue;
         }
         if (p->charm && texLia.id)
@@ -3291,8 +3291,8 @@ static void DrawWell(void)
         DrawRing(c, r, r + 2.5f, 0, 360, 48, Fade(i % 2 ? C_VIOLET : C_TEAL, k * (r / 140) * 0.8f));
     }
     Ring(c, 70 * k, 18 * k, gt * 2, Fade(C_TEAL, k), 3, false);
-    if (texAnti.id)
-    { /* vortice do atlas do Antigravity (8 quadros em loop), crescendo ao abrir */
+    if (texGrav.id)
+    { /* vortice do atlas do Gravinho (8 quadros em loop), crescendo ao abrir */
         int f = AGLoop(AA_WELL, well.t, 0.07f);
         const AFrame *e = &AF[f];
         float sc = AG_SCALE * fmaxf(k, 0.2f);
@@ -3351,7 +3351,7 @@ static IafInput CpuInput(int me, float dt)
     {
         s->reacted = true;
         float r = Rand01();
-        if (a->ch == CH_CLAUDE && a->meter >= IAF_SPECIAL_COST && r < 0.4f) { s->once.specialP = true; }
+        if (a->ch == CH_CLAUDINHO && a->meter >= IAF_SPECIAL_COST && r < 0.4f) { s->once.specialP = true; }
         else if (r < s->skill) { s->mode = AI_BLOCK; s->t = 0.4f; s->low = (o->atk == AT_LOW); }
         else if (pthreat && r < s->skill + 0.25f) { s->once.upP = true; s->mode = AI_FWD; s->t = 0.5f; }
     }
@@ -3363,16 +3363,16 @@ static IafInput CpuInput(int me, float dt)
         s->mode = AI_IDLE;
         s->t = 0.15f + Rand01() * 0.25f;
         bool sp = a->meter >= IAF_SPECIAL_COST;
-        bool prism = (a->ch == CH_ELIRA || a->ch == CH_IARA || a->ch == CH_LIA || a->ch == CH_DEEP) && o->ch == CH_CLAUDE && o->meter >= IAF_SPECIAL_COST; /* a rajada e a onda voltariam refletidas */
+        bool prism = (a->ch == CH_ELIRA || a->ch == CH_IARA || a->ch == CH_LIA || a->ch == CH_PROF) && o->ch == CH_CLAUDINHO && o->meter >= IAF_SPECIAL_COST; /* a rajada e a onda voltariam refletidas */
         if (dist > 420)
         {
             if (sp && a->ch == CH_ELIRA && !prism && r < 0.7f) s->once.specialP = true;
             else if (sp && a->ch == CH_IARA && !prism && r < 0.6f) s->once.specialP = true; /* onda de longe */
             else if (sp && a->ch == CH_AURA && r < 0.45f && dist < AU_SP_REACH) s->once.specialP = true; /* some e reaparece colada */
             else if (sp && a->ch == CH_LIA && !prism && r < 0.55f) s->once.specialP = true; /* balao de longe */
-            else if (sp && a->ch == CH_DEEP && !prism && r < 0.5f && dist < 640) s->once.specialP = true; /* o dragao alcanca ~600 px */
-            else if (sp && a->ch == CH_ANTI && r < 0.35f && dist < 560) s->once.specialP = true;
-            else if (sp && a->ch == CH_CODEX && r < 0.3f && dist < 560) s->once.specialP = true;
+            else if (sp && a->ch == CH_PROF && !prism && r < 0.5f && dist < 640) s->once.specialP = true; /* o dragao alcanca ~600 px */
+            else if (sp && a->ch == CH_GRAV && r < 0.35f && dist < 560) s->once.specialP = true;
+            else if (sp && a->ch == CH_CODINHO && r < 0.3f && dist < 560) s->once.specialP = true;
             else { s->mode = AI_FWD; s->t = 0.3f + Rand01() * 0.4f; if (Rand01() < 0.3f) s->once.dashP = true; }
         }
         else if (dist > fmaxf(165, BodyHalf(a) + BodyHalf(o) + 22)) /* com corpos largos, ainda ha distancia para atacar */
@@ -3380,12 +3380,12 @@ static IafInput CpuInput(int me, float dt)
             if (r < 0.12f && dist < ATK[a->ch][AT_FWDH].rx + BodyHalf(o) + 30) { s->mode = AI_FWD; s->t = 0.12f; s->once.heavyP = true; } /* soco longo */
             else if (r < 0.45f) { s->mode = AI_FWD; s->t = 0.2f + Rand01() * 0.3f; }
             else if (r < 0.6f) { s->mode = AI_JUMPIN; s->once.upP = true; s->t = 0.7f; }
-            else if (sp && a->ch == CH_ANTI && r < 0.85f) s->once.specialP = true;
-            else if (sp && a->ch == CH_CODEX && r < 0.85f) s->once.specialP = true;
+            else if (sp && a->ch == CH_GRAV && r < 0.85f) s->once.specialP = true;
+            else if (sp && a->ch == CH_CODINHO && r < 0.85f) s->once.specialP = true;
             else if (sp && a->ch == CH_IARA && !prism && r < 0.8f) s->once.specialP = true;
             else if (sp && a->ch == CH_AURA && r < 0.8f) s->once.specialP = true;
             else if (sp && a->ch == CH_LIA && !prism && r < 0.8f) s->once.specialP = true;
-            else if (sp && a->ch == CH_DEEP && !prism && r < 0.8f) s->once.specialP = true;
+            else if (sp && a->ch == CH_PROF && !prism && r < 0.8f) s->once.specialP = true;
             else if (r < 0.9f) { s->mode = AI_BACK; s->t = 0.25f; }
         }
         else
@@ -3396,7 +3396,7 @@ static IafInput CpuInput(int me, float dt)
             else if (r < 0.64f) { s->mode = AI_IDLE; s->low = true; s->once.lightP = true; }
             else if (r < 0.78f) { s->mode = AI_BLOCK; s->t = 0.4f; }
             else if (r < 0.88f) { s->mode = AI_BACK; s->t = 0.3f; }
-            else if (sp && a->ch != CH_ANTI && !prism) s->once.specialP = true;
+            else if (sp && a->ch != CH_GRAV && !prism) s->once.specialP = true;
         }
     }
     switch (s->mode)
@@ -3407,7 +3407,7 @@ static IafInput CpuInput(int me, float dt)
     case AI_JUMPIN:
         if (tw > 0) in.right = true; else in.left = true;
         if (!OnGround(a) && dist < 160 && a->vy > -200) in.lightP = true;
-        if (a->ch == CH_ANTI && !OnGround(a)) in.up = true;
+        if (a->ch == CH_GRAV && !OnGround(a)) in.up = true;
         break;
     default: in.down = s->low && (s->once.lightP); break;
     }
@@ -3419,7 +3419,7 @@ static IafInput CpuInput(int me, float dt)
     if (s->once.grabP) in.grabP = true;
     if (s->once.upP) { in.upP = true; in.up = true; }
     memset(&s->once, 0, sizeof(s->once));
-    if ((a->ch == CH_ELIRA || a->ch == CH_IARA || a->ch == CH_LIA || a->ch == CH_DEEP) && o->ch == CH_CLAUDE && o->st == ST_ATK && o->atk == AT_SPECIAL)
+    if ((a->ch == CH_ELIRA || a->ch == CH_IARA || a->ch == CH_LIA || a->ch == CH_PROF) && o->ch == CH_CLAUDINHO && o->st == ST_ATK && o->atk == AT_SPECIAL)
     { /* prisma de pe: golpe, rajada ou onda so voltam como feixe/reflexo; ela espera defendendo e, colada, agarra */
         in.lightP = in.heavyP = in.specialP = in.upP = in.dashP = false;
         in.left = o->x > a->x; in.right = !in.left; in.up = false;
@@ -4118,7 +4118,7 @@ static void DrawFight(void)
     DrawStageFront();
     DrawProjectiles();
     DrawBeams();
-    DrawCodexBoom();
+    DrawCodinhoBoom();
     DrawParts();
     if (showBoxes) DrawBoxes();
     EndMode2D();
@@ -4140,16 +4140,16 @@ static void DrawCharacterBig(CharId ch, float x, float yFeet, int face, float sc
         DrawEF(f, x, yFeet + yo, face, sc, g_altPal ? IAF_ELIRA_ALT_TINT : WHITE, 0);
         return;
     }
-    if (ch == CH_CLAUDE && texClaude.id)
+    if (ch == CH_CLAUDINHO && texClaudinho.id)
     { /* escala em passos de 0,5 para o pixel da arte continuar inteiro (cartao 1,5x, VS 2,5x) */
         int f = st == ST_WIN ? CALoop(CA_VICTORY, gt) : (st == ST_KO ? CAFrame(CA_KNOCKDOWN, CA_COUNT[CA_KNOCKDOWN] - 1) : CALoop(CA_IDLE, gt));
-        DrawCF(f, x, yFeet, face, fmaxf(1.0f, roundf(CL_SCALE * sc * 0.75f * 2) / 2), g_altPal ? IAF_CLAUDE_ALT_TINT : WHITE, 0);
+        DrawCF(f, x, yFeet, face, fmaxf(1.0f, roundf(CL_SCALE * sc * 0.75f * 2) / 2), g_altPal ? IAF_CLAUDINHO_ALT_TINT : WHITE, 0);
         return;
     }
-    if (ch == CH_CODEX && texCodex.id)
-    { /* mesma regra do Claude: escala em passos de 0,5 do pixel da arte */
+    if (ch == CH_CODINHO && texCodinho.id)
+    { /* mesma regra do Claudinho: escala em passos de 0,5 do pixel da arte */
         int f = st == ST_WIN ? XAFrame(XA_VICTORY, XA_COUNT[XA_VICTORY] - 1) : (st == ST_KO ? XAFrame(XA_KO, XA_COUNT[XA_KO] - 1) : XALoop(XA_IDLE, gt, IA_IDLE_DUR));
-        DrawXF(f, x, yFeet, face, fmaxf(1.0f, roundf(XC_SCALE * sc * 0.75f * 2) / 2), g_altPal ? IAF_CODEX_ALT_TINT : WHITE, 0);
+        DrawXF(f, x, yFeet, face, fmaxf(1.0f, roundf(XC_SCALE * sc * 0.75f * 2) / 2), g_altPal ? IAF_CODINHO_ALT_TINT : WHITE, 0);
         return;
     }
     if (ch == CH_IARA && texIara.id)
@@ -4168,12 +4168,12 @@ static void DrawCharacterBig(CharId ch, float x, float yFeet, int face, float sc
         DrawUF(f, x, yFeet, face, s, g_altPal ? IAF_AURA_ALT_TINT : WHITE, 0);
         return;
     }
-    if (ch == CH_DEEP && texDeep.id)
+    if (ch == CH_PROF && texProf.id)
     { /* mesma regra: o atlas ja vem na escala da luta; vitoria: a reverencia e segura o ultimo quadro; derrota: desmaiado em pe */
         int f = st == ST_WIN ? DSFrame(DS_WIN, (int)(fmodf(gt, 2.5f) * 8)) : (st == ST_KO ? DSFrame(DS_LOSE, DS_COUNT[DS_LOSE] - 1) : DSLoop(DS_IDLE, gt, 8));
         float s = sc * 0.85f;
         s = s < 0.75f ? 0.5f : fmaxf(1.0f, roundf(s * 2) / 2);
-        DrawDF(f, x, yFeet, face, s, g_altPal ? IAF_DEEP_ALT_TINT : WHITE, 0);
+        DrawDF(f, x, yFeet, face, s, g_altPal ? IAF_PROF_ALT_TINT : WHITE, 0);
         return;
     }
     if (ch == CH_LIA && texLia.id)
@@ -4184,12 +4184,12 @@ static void DrawCharacterBig(CharId ch, float x, float yFeet, int face, float sc
         DrawLF(f, x, yFeet, face, s, g_altPal ? IAF_LIA_ALT_TINT : WHITE, 0);
         return;
     }
-    if (ch == CH_ANTI && texAnti.id)
+    if (ch == CH_GRAV && texGrav.id)
     { /* mesma regra: escala em passos de 0,5 */
         int f = st == ST_WIN ? AGFrame(AA_VICTORY, AA_COUNT[AA_VICTORY] - 1) : (st == ST_KO ? AGFrame(AA_KO, AA_COUNT[AA_KO] - 1) : AGLoop(AA_IDLE, gt, IA_IDLE_DUR));
         float s2 = fmaxf(1.0f, roundf(AG_SCALE * sc * 0.75f * 2) / 2);
         float hov = st == ST_KO ? 0 : (13 + 4 * sinf(gt * 2.4f)) * s2 / AG_SCALE;
-        DrawAF(f, x, yFeet - hov, face, s2, g_altPal ? IAF_ANTI_ALT_TINT : WHITE, 0);
+        DrawAF(f, x, yFeet - hov, face, s2, g_altPal ? IAF_GRAV_ALT_TINT : WHITE, 0);
         return;
     }
     Fighter tmp;
@@ -4212,20 +4212,20 @@ static void DrawBackdrop(Color accent)
 
 /* ------------------------------------------------------------------ selecao de lutador
    Paineis grandes do 1P (esquerda) e do 2P/CPU/BONECO (direita) com o lutador animado em palco sci-fi;
-   no centro, a grade 2x4 (os 8 lutadores, incluindo o DEEPSEEK) e o botao 'ALEATÓRIO' logo abaixo. */
+   no centro, a grade 2x4 (os 8 lutadores, incluindo o PROFUNDINHO) e o botao 'ALEATÓRIO' logo abaixo. */
 #define SEL_GRID_SLOTS 8
 #define SEL_RANDOM 8
 static const Color PCOL[2] = {{96, 214, 240, 255}, {230, 80, 84, 255}}; /* cursor/rotulo do 1P e do 2P */
 /* recorte completo de cada lutador no 1o quadro da parada (fminf limita ao tamanho real do quadro) */
 static const Rectangle THUMB_CUT[CH_N] = {
     {0, 0, 999, 999},                  /* ELIRA: corpo + canhao inteiros */
-    {0, 0, 999, 999},                  /* CLAUDE: corpo + bracos + pernas inteiros */
-    {0, 0, 999, 999},                  /* CODEX: nuvem + luvas inteiras */
-    {0, 0, 999, 999},                  /* ANTIGRAVITY: arco completo sem cortes */
+    {0, 0, 999, 999},                  /* CLAUDINHO: corpo + bracos + pernas inteiros */
+    {0, 0, 999, 999},                  /* CODINHO: nuvem + luvas inteiras */
+    {0, 0, 999, 999},                  /* GRAVINHO: arco completo sem cortes */
     {0, 0, IR_THUMB_PX, IR_THUMB_PX},  /* IARA: retrato 72x72 pre-escalado */
     {0, 0, 999, 999},                  /* AURA_67: guarda inteira pre-escalada (AU_THUMB) */
     {0, 0, 999, 999},                  /* LIA: guarda inteira pre-escalada (LI_THUMB) */
-    {0, 0, 999, 999}                   /* DEEPSEEK: guarda inteira pre-escalada (DS_THUMB) */
+    {0, 0, 999, 999}                   /* PROFUNDINHO: guarda inteira pre-escalada (DS_THUMB) */
 };
 static Color LogoMix(Color a, Color b, float t);
 static float LogoAdv(const Font *f, int cp, float sc);
@@ -4240,13 +4240,13 @@ static void DrawThumb(CharId ch, Rectangle dst, bool alt)
     Texture2D tex = texElira;
     Rectangle fr;
     Color tint = WHITE;
-    if (ch == CH_CLAUDE) { const CFrame *e = &CF[CA_FIRST[CA_IDLE]]; tex = texClaude; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_CLAUDE_ALT_TINT; }
-    else if (ch == CH_CODEX) { const XFrame *e = &XF[XA_FIRST[XA_IDLE]]; tex = texCodex; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_CODEX_ALT_TINT; }
-    else if (ch == CH_ANTI) { const AFrame *e = &AF[AA_FIRST[AA_IDLE] + 3]; tex = texAnti; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_ANTI_ALT_TINT; }
+    if (ch == CH_CLAUDINHO) { const CFrame *e = &CF[CA_FIRST[CA_IDLE]]; tex = texClaudinho; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_CLAUDINHO_ALT_TINT; }
+    else if (ch == CH_CODINHO) { const XFrame *e = &XF[XA_FIRST[XA_IDLE]]; tex = texCodinho; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_CODINHO_ALT_TINT; }
+    else if (ch == CH_GRAV) { const AFrame *e = &AF[AA_FIRST[AA_IDLE] + 3]; tex = texGrav; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_GRAV_ALT_TINT; }
     else if (ch == CH_IARA) { const IFrame *e = &IRF[IR_FIRST[IR_THUMB]]; tex = texIara; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_IARA_ALT_TINT; }
     else if (ch == CH_AURA) { const UFrame *e = &AUF[AU_FIRST[AU_THUMB]]; tex = texAura; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_AURA_ALT_TINT; }
     else if (ch == CH_LIA) { const LFrame *e = &LIF[LI_FIRST[LI_THUMB]]; tex = texLia; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_LIA_ALT_TINT; }
-    else if (ch == CH_DEEP) { const DFrame *e = &DSF[DS_FIRST[DS_THUMB]]; tex = texDeep; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_DEEP_ALT_TINT; }
+    else if (ch == CH_PROF) { const DFrame *e = &DSF[DS_FIRST[DS_THUMB]]; tex = texProf; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_PROF_ALT_TINT; }
     else { const EFrame *e = &EF[EAFrame(EA_IDLE, 0)]; fr = (Rectangle){e->x, e->y, e->w, e->h}; if (alt) tint = IAF_ELIRA_ALT_TINT; }
     if (!tex.id)
     { /* sem o atlas: o boneco desenhado, pequeno */
@@ -4259,19 +4259,19 @@ static void DrawThumb(CharId ch, Rectangle dst, bool alt)
     Rectangle src = {fr.x + c.x, fr.y + c.y, fminf(c.width, fr.width - c.x), fminf(c.height, fr.height - c.y)};
     float k = fminf(dst.width / src.width, dst.height / src.height);
     float w = roundf(src.width * k), h = roundf(src.height * k);
-    if (ch == CH_ANTI) src.width = -src.width; /* orientacao padrao (vermelho->amarelo->verde) */
+    if (ch == CH_GRAV) src.width = -src.width; /* orientacao padrao (vermelho->amarelo->verde) */
     DrawTexturePro(tex, src, (Rectangle){roundf(dst.x + (dst.width - w) / 2), roundf(dst.y + (dst.height - h) / 2), w, h}, (Vector2){0, 0}, 0, tint);
 }
 /* ordem padrao do arcade para quem escolhe 'ch' */
 static void LadderFor(int ch, int out[3])
 {
     int n = 0;
-    if (ch == CH_ELIRA) { out[0] = CH_CLAUDE; out[1] = CH_CODEX; out[2] = CH_ANTI; return; }
-    if (ch == CH_IARA) { out[0] = CH_CLAUDE; out[1] = CH_CODEX; out[2] = CH_ELIRA; return; }
-    if (ch == CH_AURA) { out[0] = CH_ANTI; out[1] = CH_IARA; out[2] = CH_ELIRA; return; }
-    if (ch == CH_LIA) { out[0] = CH_CODEX; out[1] = CH_AURA; out[2] = CH_ELIRA; return; }
-    if (ch == CH_DEEP) { out[0] = CH_ANTI; out[1] = CH_CLAUDE; out[2] = CH_ELIRA; return; }
-    for (int c = CH_CLAUDE; c <= CH_ANTI; c++)
+    if (ch == CH_ELIRA) { out[0] = CH_CLAUDINHO; out[1] = CH_CODINHO; out[2] = CH_GRAV; return; }
+    if (ch == CH_IARA) { out[0] = CH_CLAUDINHO; out[1] = CH_CODINHO; out[2] = CH_ELIRA; return; }
+    if (ch == CH_AURA) { out[0] = CH_GRAV; out[1] = CH_IARA; out[2] = CH_ELIRA; return; }
+    if (ch == CH_LIA) { out[0] = CH_CODINHO; out[1] = CH_AURA; out[2] = CH_ELIRA; return; }
+    if (ch == CH_PROF) { out[0] = CH_GRAV; out[1] = CH_CLAUDINHO; out[2] = CH_ELIRA; return; }
+    for (int c = CH_CLAUDINHO; c <= CH_GRAV; c++)
         if (c != ch) out[n++] = c;
     out[2] = CH_ELIRA;
 }
@@ -4298,15 +4298,15 @@ static void BuildLadderWithFirst(int p1, int firstOp)
     ladderPos = 0;
 }
 /* grade 2 colunas x 4 linhas (8 lutadores) + slot 'ALEATÓRIO' logo abaixo.
-   Ordem visual na grade (DEEPSEEK no 5o quadrado, logo apos os 4 principais e antes das 3 convidadas COLAB):
-   [0] ELIRA        [1] CLAUDE
-   [2] CODEX        [3] ANTIGRAVITY
-   [4] DEEPSEEK     [5] IARA (COLAB)
+   Ordem visual na grade (PROFUNDINHO no 5o quadrado, logo apos os 4 principais e antes das 3 convidadas COLAB):
+   [0] ELIRA        [1] CLAUDINHO
+   [2] CODINHO        [3] GRAVINHO
+   [4] PROFUNDINHO     [5] IARA (COLAB)
    [6] AURA_67      [7] LIA  (COLAB) */
 static const int SLOT_CHAR[SEL_GRID_SLOTS] = {
-    CH_ELIRA, CH_CLAUDE,
-    CH_CODEX, CH_ANTI,
-    CH_DEEP,  CH_IARA,
+    CH_ELIRA, CH_CLAUDINHO,
+    CH_CODINHO, CH_GRAV,
+    CH_PROF,  CH_IARA,
     CH_AURA,  CH_LIA
 };
 static int CharToSlot(int ch)
@@ -4648,8 +4648,10 @@ static void DrawSelectGridSlot(int slotIdx, bool on)
 
     /* Faixa inferior com o nome curto do lutador */
     DrawRectangle(gx + 2, gy + gh - 20, gw - 4, 18, Fade((Color){6, 9, 18, 255}, 0.82f));
-    const char *shortName = (ch == CH_ANTI) ? "ANTIGRAV." : NAME[ch];
-    TxtC(shortName, g.x + g.width * 0.5f, g.y + g.height - 18.0f, 13, on ? C_WHITE : Fade(c, 0.90f));
+    const char *shortName = NAME[ch];
+    int namePx = 13; /* nome longo (ex.: PROFUNDINHO) encolhe ate caber na faixa */
+    while (namePx > 9 && TxtW(shortName, namePx) > g.width - 8.0f) namePx--;
+    TxtC(shortName, g.x + g.width * 0.5f, g.y + g.height - 18.0f + (13 - namePx) * 0.5f, namePx, on ? C_WHITE : Fade(c, 0.90f));
 
     /* Moldura e cantoneiras sci-fi nos 4 cantos */
     DrawRectangleRoundedLinesEx(g, 0.10f, 6, on ? 2.4f : 1.6f, on ? C_WHITE : Fade(c, 0.55f * pulse + 0.15f));
@@ -4720,7 +4722,7 @@ static void DrawSelectScreen(bool vs)
 {
     bool tr = !vs && trainMode;
     int p2Step = tr ? trainPick : soloPick;
-    int defLad[3] = {CH_CLAUDE, CH_CODEX, CH_ELIRA};
+    int defLad[3] = {CH_CLAUDINHO, CH_CODINHO, CH_ELIRA};
     if (!vs && !tr && p2Step == 0 && sel >= 0 && sel < CH_N) LadderFor(sel, defLad);
 
     int cur[2];
@@ -6391,7 +6393,7 @@ static void UpdateResultVs(void)
 }
 
 /* Limpa residuos de recorte (pixels semitransparentes, halo cinza e pixels orfaos)
-   e endurece o contorno escuro externo dos atlas de pixel art (Elira e Antigravity). */
+   e endurece o contorno escuro externo dos atlas de pixel art (Elira e Gravinho). */
 static Texture2D LoadFighterAtlasClean(const char *path)
 {
     if (!FileExists(path)) return (Texture2D){0};
@@ -6563,10 +6565,10 @@ void IafEnter(GameState *game)
     {
         texElira = LoadFighterAtlasClean(IAF_ELIRA_ATLAS);
         texElira2 = LoadFighterAtlasClean(IAF_ELIRA_ATLAS_V2); /* sprites novos (modo de teste); sem o arquivo, id = 0 */
-        texClaude = LoadTexture(IAF_CLAUDE_ATLAS);
-        SetTextureFilter(texClaude, TEXTURE_FILTER_POINT); /* pixel art: sem suavizar */
-        texAnti = LoadFighterAtlasClean(IAF_ANTI_ATLAS); /* sem o arquivo, id = 0 e volta o desenho antigo */
-        texCodex = LoadFighterAtlasClean(IAF_CODEX_ATLAS);
+        texClaudinho = LoadTexture(IAF_CLAUDINHO_ATLAS);
+        SetTextureFilter(texClaudinho, TEXTURE_FILTER_POINT); /* pixel art: sem suavizar */
+        texGrav = LoadFighterAtlasClean(IAF_GRAV_ATLAS); /* sem o arquivo, id = 0 e volta o desenho antigo */
+        texCodinho = LoadFighterAtlasClean(IAF_CODINHO_ATLAS);
         if (FileExists(IAF_IARA_ATLAS))
         { /* agua translucida: sem a limpeza de alfa dos outros atlas; POINT: pixel da arte nitido */
             texIara = LoadTexture(IAF_IARA_ATLAS);
@@ -6582,10 +6584,10 @@ void IafEnter(GameState *game)
             texLia = LoadTexture(IAF_LIA_ATLAS);
             SetTextureFilter(texLia, TEXTURE_FILTER_POINT);
         }
-        if (FileExists(IAF_DEEPSEEK_ATLAS))
+        if (FileExists(IAF_PROFUNDINHO_ATLAS))
         { /* POINT: pixel da arte nitido */
-            texDeep = LoadTexture(IAF_DEEPSEEK_ATLAS);
-            SetTextureFilter(texDeep, TEXTURE_FILTER_POINT);
+            texProf = LoadTexture(IAF_PROFUNDINHO_ATLAS);
+            SetTextureFilter(texProf, TEXTURE_FILTER_POINT);
         }
         ArenaLoadAssets();
         ArenaBakePreviews();
@@ -6689,6 +6691,6 @@ bool IafPadWantsEnter(void)
 
 void IafUnload(void)
 {
-    if (iafLoaded) { UnloadTexture(texElira); if (texElira2.id) UnloadTexture(texElira2); texElira2 = (Texture2D){0}; if (texClaude.id) UnloadTexture(texClaude); texClaude = (Texture2D){0}; if (texAnti.id) UnloadTexture(texAnti); texAnti = (Texture2D){0}; if (texCodex.id) UnloadTexture(texCodex); texCodex = (Texture2D){0}; if (texIara.id) UnloadTexture(texIara); texIara = (Texture2D){0}; if (texAura.id) UnloadTexture(texAura); texAura = (Texture2D){0}; if (texLia.id) UnloadTexture(texLia); texLia = (Texture2D){0}; if (texDeep.id) UnloadTexture(texDeep); texDeep = (Texture2D){0}; ArenaUnloadAssets(); UnloadIafAudio(); }
+    if (iafLoaded) { UnloadTexture(texElira); if (texElira2.id) UnloadTexture(texElira2); texElira2 = (Texture2D){0}; if (texClaudinho.id) UnloadTexture(texClaudinho); texClaudinho = (Texture2D){0}; if (texGrav.id) UnloadTexture(texGrav); texGrav = (Texture2D){0}; if (texCodinho.id) UnloadTexture(texCodinho); texCodinho = (Texture2D){0}; if (texIara.id) UnloadTexture(texIara); texIara = (Texture2D){0}; if (texAura.id) UnloadTexture(texAura); texAura = (Texture2D){0}; if (texLia.id) UnloadTexture(texLia); texLia = (Texture2D){0}; if (texProf.id) UnloadTexture(texProf); texProf = (Texture2D){0}; ArenaUnloadAssets(); UnloadIafAudio(); }
     iafLoaded = false;
 }

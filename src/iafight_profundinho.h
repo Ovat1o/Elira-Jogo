@@ -1,7 +1,7 @@
 /* =============================================================================
- * iafight_deepseek.h - Tabela de quadros do atlas de luta do DEEPSEEK (baleia mestre de kung fu)
- * (assets/sprites/iafight/deepseek_luta.png). Gerado pela ferramenta de montagem fora do
- * repositorio (deepseek_tool/montar.py) a partir das tiras do DEEPSEEK: nao editar a mao.
+ * iafight_profundinho.h - Tabela de quadros do atlas de luta do PROFUNDINHO (baleia mestre de kung fu)
+ * (assets/sprites/iafight/profundinho_luta.png). Gerado pela ferramenta de montagem fora do
+ * repositorio (profundinho_tool/montar.py) a partir das tiras do PROFUNDINHO: nao editar a mao.
  * O atlas ja esta na escala da luta (guarda de 200 px): desenho em 1x, filtro POINT.
  * Cada quadro: retangulo no atlas (x, y, w, h) e ancora (ax, ay): no chao, os pes (pe de tras
  * plantado); no ar, o centro do corpo na linha de base da fileira; dragao e mordida, o centro.
@@ -9,8 +9,8 @@
  * Escala de cada tira pela cabeca e pela altura casadas com a guarda (parada #0).
  * DS_PEAK = quadro de impacto de cada animacao. Incluido apenas por iafight.c.
  * ============================================================================= */
-#ifndef IAFIGHT_DEEPSEEK_H
-#define IAFIGHT_DEEPSEEK_H
+#ifndef IAFIGHT_PROFUNDINHO_H
+#define IAFIGHT_PROFUNDINHO_H
 
 #define DS_THUMB_H 76 /* altura do retrato pre-escalado (DS_THUMB) */
 typedef struct { float x, y, w, h, ax, ay; } DFrame;
@@ -184,4 +184,4 @@ static const int DS_FIRST[DS_N] = {0, 8, 16, 24, 30, 34, 42, 48, 55, 63, 71, 78,
 static const int DS_COUNT[DS_N] = {8, 8, 8, 6, 4, 8, 6, 7, 8, 8, 7, 6, 5, 4, 8, 6, 8, 6, 8, 8, 8, 6, 4, 3, 4, 1};
 static const int DS_PEAK[DS_N] = {0, 0, 0, 2, 3, 4, 3, 3, 3, 4, 3, 3, 0, 1, 3, 0, 5, 5, 7, 5, 4, 1, 2, 2, 1, 0};
 
-#endif /* IAFIGHT_DEEPSEEK_H */
+#endif /* IAFIGHT_PROFUNDINHO_H */

@@ -60,12 +60,12 @@ PROJECT_HEADERS := $(SRC_DIR)/constantes.h \
                    $(SRC_DIR)/invasao.h \
                    $(SRC_DIR)/iafight.h \
                    $(SRC_DIR)/iafight_elira.h \
-                   $(SRC_DIR)/iafight_claude.h \
-                   $(SRC_DIR)/iafight_codex.h \
-                   $(SRC_DIR)/iafight_antigravity.h \
+                   $(SRC_DIR)/iafight_claudinho.h \
+                   $(SRC_DIR)/iafight_codinho.h \
+                   $(SRC_DIR)/iafight_gravinho.h \
                    $(SRC_DIR)/iafight_aura67.h \
                    $(SRC_DIR)/iafight_lia.h \
-                   $(SRC_DIR)/iafight_deepseek.h \
+                   $(SRC_DIR)/iafight_profundinho.h \
                    $(SRC_DIR)/iafight_arena.h
 
 # Arquivos de cabecalho da biblioteca Raylib presentes na pasta src/raylib/
