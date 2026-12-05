@@ -72,6 +72,90 @@ Durante o desenvolvimento do projeto, os integrantes foram organizados em duplas
 | Beatriz + Luisa | Quarto de 2026 | Análise de viés algorítmico
 | Carlos + Tales | Quarto de 2048 | Mitigação do viés de alucinação
 
+## Novidades da Unidade 2
+
+A entrega da Unidade 1 corresponde à versão `v1.0.0` (22/10/2026), com as salas de 1990, 2008 e 2026, a introdução de 2048, o confronto final e o ranking em arquivo TXT. Na Unidade 2, o jogo recebeu:
+
+| Mudança | O que mudou |
+|---|---|
+| Sala de 2048 | Novo terminal de recuperação da A.R.1.3.L., com arquivos, comparação, anotações, sabotagens da Ariel e a frase final "EU DECIDO" |
+| Sala de 2026 refeita | A sala virou a Redação Digital: curadoria de manchetes, fontes reais e guia do editor contra o viés algorítmico |
+| Finais | Categorias de final Ruim, Padrão e Ótimo, a Rota Dourada e o final alcançado gravado no ranking |
+| Diário guia | Abas por época com pistas, passos, recompensas e dicas dos colecionáveis |
+| Colecionáveis ocultos | Um objeto escondido em cada época (rádio, celular de flip, smartphone e crachá digital) |
+| Modos extras | Modo Invasão (`src/invasao.c`) e IA FIGHT (`src/iafight.c`) |
+| Versão web | Compilação para navegador, com o ranking salvo no armazenamento do navegador |
+| Dados das missões | Textos, gabaritos e documentos das salas de 1990 e 2008 passaram para vetores de structs |
+
+### Dados das missões em vetores
+
+O conteúdo das missões fica em vetores de structs `static const` no topo de cada sala, em `src/funcoes.c`. As funções de desenho e de lógica leem esses vetores em vez de repetir textos e condições no meio do código. Para mudar um texto, uma dica ou o gabarito, basta editar o vetor.
+
+| Vetor | Sala | Conteúdo |
+|---|---|---|
+| `FILES_1990`, `FOLDER_ORDER_1990` | 1990 | Arquivos do puzzle de pastas e a ordem das pastas |
+| `MEMORY_1990_STATUS`, `TERMINAL_1990_STATUS`, `ROOM_1990_MESSAGES` | 1990 | Mensagens do minigame de memória, do terminal e da sala |
+| `EVIDENCE_2008` | 2008 | As 4 evidências: card do terminal, relatório, análise e posição de cada linha |
+| `EVIDENCE_PAIRS_2008` | 2008 | Gabarito da contestação: as 6 combinações de 2 provas e a resposta de cada uma |
+| `LORE_2008`, `ROOM_2008_MESSAGES` | 2008 | Documentos extras (Dr. Ramos e memorando) e mensagens da sala |
+| `ROOM_REWARD_TEXTS` | 1990 e 2008 | Textos das telas de recompensa |
+| `SOURCES_2026`, `POSTS_2026` | 2026 | Fontes reais e manchetes da curadoria |
+| `T2046_FILE_NAMES`, `T2046_CONFIG_OPTION` e afins | 2048 | Arquivos e opções de configuração do terminal |
+| `MISSION_BRIEFINGS` | Todas | Briefing de cada missão |
+| `JOURNAL_REWARDS`, `JOURNAL_HIDDEN_HINTS`, `JOURNAL_ROOM_TITLES` | Diário | Recompensas, dicas e títulos do diário |
+| `HIDDEN_ITEMS` | Todas | Colecionáveis ocultos |
+| `FINAL_INTRO_LINES`, `FINAL_DECISION_LINES` | Confronto | Falas do confronto final |
+
+## Ponteiros no código (Cap. 9)
+
+O jogo usa ponteiros em quatro situações principais.
+
+**1. Passagem do estado do jogo por referência.** Todo o estado da partida fica em um único `GameState`, criado em `main.c`. As funções recebem o endereço dele em vez de uma cópia:
+
+```c
+void UpdatePuzzle2008(GameState *game);        /* altera o estado */
+void DrawRoom2008(const GameState *game);      /* só lê: const impede alteração */
+```
+
+Assim, uma mudança feita em `UpdatePuzzle2008` (como `game->lives--`) vale para o resto do jogo, e as funções de desenho não podem alterar o estado por engano.
+
+**2. Parâmetros de saída.** Algumas funções devolvem mais de um valor escrevendo nos endereços recebidos:
+
+```c
+Rectangle btnNext, btnRestart, btnMenu;
+GetRewardScreenButtons(&btnNext, &btnRestart, &btnMenu);   /* preenche os 3 botões */
+
+const RankingEntry *GetRankingEntries(int *count);  /* devolve o vetor e grava o tamanho em *count */
+```
+
+O diário usa o mesmo padrão: `JournalClues(room, &nClues)` devolve o vetor de pistas da sala e grava a quantidade em `nClues`.
+
+**3. Ponteiros para elementos de vetor.** Em vez de copiar um item de um vetor de dados, o código guarda o endereço dele:
+
+```c
+const EvidencePair2008Def *pair = FindSelectedPair2008(game);   /* NULL se não houver par */
+if (pair != NULL && pair->correct) { ... }
+
+DrawEvidenceReport2008(&EVIDENCE_2008[0], contentBox, tx);
+const RoomRewardTextDef *reward = &ROOM_REWARD_TEXTS[REWARD_TEXT_2008];
+```
+
+O acesso aos campos usa o operador `->`, e `NULL` indica "não encontrado".
+
+**4. Ponteiros para texto e para funções.**
+
+- Na leitura do ranking (`LoadRanking`), `strstr` devolve um `char *` que aponta para cada separador `" | "` dentro da linha lida, e `strcspn` localiza o fim da linha para cortar o `\n`.
+- As pistas e os passos do diário guardam ponteiros para funções que verificam o progresso do jogador:
+
+```c
+bool (*found)(const GameState *);   /* em JournalClue */
+bool (*done)(const GameState *);    /* em JournalStep */
+
+if (clues[i].found(game)) { ... }   /* chama a função apontada */
+```
+
+- Em `src/iafight.c`, `iafPadHook` é um ponteiro de função que, quando definido, substitui a leitura do controle físico (usado em testes).
+
 
 ***
 
