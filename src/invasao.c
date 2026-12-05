@@ -63,6 +63,21 @@ static void DrawCornerTicks(Rectangle r, float pad, float len, float thick, Colo
     DrawLineEx((Vector2){x1, y1}, (Vector2){x1, y1 - len}, thick, col);
 }
 
+static inline float NextNoise(unsigned int *lfsr)
+{
+    *lfsr = (*lfsr >> 1) ^ (-(*lfsr & 1u) & 0xB400u);
+    return ((float)(*lfsr & 0xFFFFu) / 32768.0f) - 1.0f;
+}
+
+static void SpawnWave(const Spawn *list, Vector2 center)
+{
+    for (const Spawn *s = list; s->type >= 0; s++)
+    {
+        if (s->fake) AddIllusion(center.x + s->x, center.y + s->y);
+        else AddEnemy(s->type, center.x + s->x, center.y + s->y);
+    }
+}
+
 #define C_BG ((Color){12, 15, 24, 255})
 #define C_PANEL ((Color){18, 24, 38, 255})
 #define C_LINE ((Color){44, 62, 88, 255})
@@ -142,8 +157,7 @@ static void LoadShotSfx(void)
         float harm = 0.35f * s + 0.20f * sinf(phase * 2.0f) + 0.15f * sinf(subPhase);
 
         /* Transiente inicial (estalo de plasma nos primeiros 12 ms) */
-        lfsr = (lfsr >> 1) ^ (-(lfsr & 1u) & 0xB400u);
-        float noise = ((float)(lfsr & 0xFFFFu) / 32768.0f - 1.0f) * expf(-u * 26.0f) * 0.32f;
+        float noise = NextNoise(&lfsr);
 
         /* Envelope com ataque imediato (1.5 ms) e decaimento limpo */
         float attack = t < 0.0015f ? (t / 0.0015f) : 1.0f;
@@ -371,8 +385,7 @@ static void EnsureStageBgm(int st)
         unsigned char drm = tr->drum[stepInBar];
 
         /* Ruido branco deterministico (LFSR) + filtro escuro para percussao industrial */
-        lfsr = (lfsr >> 1) ^ (-(lfsr & 1u) & 0xB400u);
-        float noise = ((float)(lfsr & 0xFFFFu) / 32768.0f) - 1.0f;
+        float noise = NextNoise(&lfsr);
         lpNoise += 0.35f * (noise - lpNoise);
 
         /* 1. Bateria Industrial Pesada (Kick grave com punch, Snare industrial encorpada, Hat dark) */
