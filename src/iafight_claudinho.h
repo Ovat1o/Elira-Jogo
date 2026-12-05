@@ -1,7 +1,7 @@
 /* =============================================================================
- * iafight_claude.h - Tabela de quadros do atlas de luta do Claude
- * (assets/sprites/iafight/claude_luta.png). Gerado por script de montagem (fora do
- * repositorio) a partir do pacote "Claude Code - Pixel Art / IA FIGHT" (154 poses,
+ * iafight_claudinho.h - Tabela de quadros do atlas de luta do Claudinho
+ * (assets/sprites/iafight/claudinho_luta.png). Gerado por script de montagem (fora do
+ * repositorio) a partir do pacote "Claudinho - Pixel Art / IA FIGHT" (154 poses,
  * 24 animacoes, mascote laranja em 124x80 px nativos, ancora dos pes em (30, 66)):
  * nao editar a mao. Cada quadro e recortado ao seu conteudo: retangulo no atlas
  * (x, y, w, h) e ancora dos pes (ax, ay) em pixels da arte; o jogo amplia com filtro
@@ -10,8 +10,8 @@
  * desenhada no pacote (uppercut, vitoria) foi mantida.
  * Incluido apenas por iafight.c.
  * ============================================================================= */
-#ifndef IAFIGHT_CLAUDE_H
-#define IAFIGHT_CLAUDE_H
+#ifndef IAFIGHT_CLAUDINHO_H
+#define IAFIGHT_CLAUDINHO_H
 
 typedef struct { float x, y, w, h, ax, ay; } CFrame;
 static const CFrame CF[154] = {
@@ -176,4 +176,4 @@ static const int CA_COUNT[CA_N] = {8, 8, 8, 4, 4, 3, 4, 6, 8, 7, 8, 7, 8, 6, 5, 
 /* duracao de cada quadro (s): 1 / FPS sugerido no pacote */
 static const float CA_DUR[CA_N] = {0.111f, 0.071f, 0.071f, 0.083f, 0.083f, 0.083f, 0.067f, 0.062f, 0.077f, 0.077f, 0.077f, 0.077f, 0.077f, 0.071f, 0.083f, 0.083f, 0.091f, 0.083f, 0.100f, 0.077f, 0.071f, 0.091f, 0.100f, 0.067f};
 
-#endif /* IAFIGHT_CLAUDE_H */
+#endif /* IAFIGHT_CLAUDINHO_H */

@@ -1,13 +1,13 @@
 /* =============================================================================
- * iafight_antigravity.h - Tabela de quadros do atlas de luta do Antigravity
- * (assets/sprites/iafight/antigravity_luta.png). Gerado pela ferramenta de montagem fora do
+ * iafight_gravinho.h - Tabela de quadros do atlas de luta do Gravinho
+ * (assets/sprites/iafight/gravinho_luta.png). Gerado pela ferramenta de montagem fora do
  * repositorio (ia_novos_tool/montar.py) a partir das tiras novas feitas no ChatGPT:
  * nao editar a mao. Cada quadro: retangulo no atlas (x, y, w, h) e ancora dos pes
  * (ax, ay), em pixels logicos; o jogo amplia com filtro POINT. Os efeitos (sem o
  * personagem) ficam no fim, com a ancora no centro. Incluido apenas por iafight.c.
  * ============================================================================= */
-#ifndef IAFIGHT_ANTIGRAVITY_H
-#define IAFIGHT_ANTIGRAVITY_H
+#ifndef IAFIGHT_GRAVINHO_H
+#define IAFIGHT_GRAVINHO_H
 
 typedef struct { float x, y, w, h, ax, ay; } AFrame;
 static const AFrame AF[158] = {
@@ -174,4 +174,4 @@ enum { AA_IDLE, AA_WALK_F, AA_WALK_B, AA_DASH, AA_CROUCH, AA_JUMP, AA_JAB, AA_KI
 static const int AA_FIRST[AA_N] = {0, 8, 16, 24, 30, 34, 42, 47, 54, 61, 69, 76, 82, 90, 94, 98, 105, 111, 116, 121, 124, 132, 138, 150};
 static const int AA_COUNT[AA_N] = {8, 8, 8, 6, 4, 8, 5, 7, 7, 8, 7, 6, 8, 4, 4, 7, 6, 5, 5, 3, 8, 6, 12, 8};
 
-#endif /* IAFIGHT_ANTIGRAVITY_H */
+#endif /* IAFIGHT_GRAVINHO_H */

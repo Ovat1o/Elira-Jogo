@@ -19,7 +19,7 @@ Arenas de exemplo que já estão no jogo: **Arena do Núcleo** (sala de servidor
 
 - **Desenhe em 320 × 180 pixels.** Essa é a resolução da pixel art.
 - O jogo amplia **4x** sem suavizar, com cada pixel virando um quadrado de 4×4. O resultado é **1280 × 720**, a tela do jogo.
-- É a mesma escala dos lutadores: o Claude, por exemplo, usa 4 px de tela por pixel de arte.
+- É a mesma escala dos lutadores: o Claudinho, por exemplo, usa 4 px de tela por pixel de arte.
 - **Formato:** PNG de 32 bits (RGBA), sem perfil de cor estranho (sRGB normal).
 - **Transparência:** só nas camadas que ficam por cima de outras: meio, plateia, chão e frente. A camada de fundo é **opaca**.
 - **Exporte em 100 %**, ou seja, 320×180. Não amplie nem reduza ao exportar, porque o jogo já amplia.
@@ -52,9 +52,9 @@ Comece com o gabarito `template_arena_pixel_320x180.png` como camada de baixo. D
 
 | o quê | na arte | na tela |
 |---|---|---|
-| altura em pé | **51 a 55 px** | **204 a 218 px** (Elira 217, Claude 204) |
+| altura em pé | **51 a 55 px** | **204 a 218 px** (Elira 217, Claudinho 204) |
 | altura agachado | ~32 a 48 px | ~128 a 193 px |
-| largura | 18 a 60 px (o Claude é largo: 60) | 70 a 240 px |
+| largura | 18 a 60 px (o Claudinho é largo: 60) | 70 a 240 px |
 | topo da cabeça em pé | linha ~101 | y ≈ 404 |
 | topo da cabeça no **pulo** | linha ~47 | y ≈ 188 |
 | posição de início do round | colunas 105 e 215 | x = 420 e x = 860 |
@@ -128,16 +128,16 @@ Cores dos lutadores (evite essas cores em áreas grandes atrás deles):
 | lutador | cores do corpo |
 |---|---|
 | **Elira** | cabelo **roxo**, detalhes **laranja**, armadura **branca** |
-| **Claude** | **laranja/terracota** |
-| **Codex** | **preto/grafite** com detalhes **verde neon** |
-| **Antigravity** | **violeta/lilás** |
+| **Claudinho** | **laranja/terracota** |
+| **Codinho** | **preto/grafite** com detalhes **verde neon** |
+| **Gravinho** | **violeta/lilás** |
 | HUD do jogo | linhas **ciano** |
 
 Regras:
 
 1. **Zona dos torsos (linhas 112 a 145; na tela, y 450 a 580):** fundo **calmo**, sem detalhe forte, sem listras e sem luz forte piscando. É onde ficam corpo, braços e golpes.
-2. **Nem preto nem branco puro atrás dos lutadores.** O Codex é escuro e some no preto, e o branco "estoura" a Elira. Use tons médios-escuros, mais ou menos entre `#1A2238` e `#4A5070` (azul-acinzentado) ou entre `#2C2630` e `#5A4A40` (marrom-acinzentado).
-3. **Contraste de valor:** o fundo atrás dos lutadores deve ser **um pouco mais claro que o Codex** e **mais escuro que a Elira**. Uma faixa de luz suave atrás dos corpos, como a que o Núcleo usa, ajuda muito.
+2. **Nem preto nem branco puro atrás dos lutadores.** O Codinho é escuro e some no preto, e o branco "estoura" a Elira. Use tons médios-escuros, mais ou menos entre `#1A2238` e `#4A5070` (azul-acinzentado) ou entre `#2C2630` e `#5A4A40` (marrom-acinzentado).
+3. **Contraste de valor:** o fundo atrás dos lutadores deve ser **um pouco mais claro que o Codinho** e **mais escuro que a Elira**. Uma faixa de luz suave atrás dos corpos, como a que o Núcleo usa, ajuda muito.
 4. **Cores fortes e saturadas só em detalhes pequenos**, como lâmpadas, LEDs e telinhas. Nada de parede roxa, laranja ou verde-neon atrás do ringue.
 5. **Paleta:** até **32 cores** por arena, com uma cor dominante. Fica mais coeso com o resto do jogo.
 6. **Nada de texto ou logo de terceiros:** nada de marca de empresa, logo de produto, personagem de outro jogo ou foto. Texto em geral, evite, porque o jogo já escreve o dele. Se quiser uma placa, use algo curto em português, inventado, e longe da zona dos torsos. Logo da CESAR ou do Tech Night só com autorização do Victor.
@@ -176,7 +176,7 @@ Mande tudo numa pasta `arena_<nome>/`, zipada se preferir.
 >
 > O essencial:
 > • os lutadores pisam na **linha 155** e têm uns **52 px de altura**;
-> • atrás dos corpos (linhas 112–145) o fundo tem que ser **calmo** e nem muito escuro nem muito claro (o Codex é preto e a Elira é roxa);
+> • atrás dos corpos (linhas 112–145) o fundo tem que ser **calmo** e nem muito escuro nem muito claro (o Codinho é preto e a Elira é roxa);
 > • em cima tem a barra de vida, o cronômetro e o telão, e embaixo a barra de carga: lá vai só fundo simples;
 > • separem em camadas: **fundo, meio, plateia e chão** (os nomes dos arquivos estão no guia);
 > • **sem filtros** (scanline, vinheta, pixelização, color grading) e **sem logo ou texto de terceiros**.
@@ -193,8 +193,8 @@ Fonte das medidas: worktree `wt-modocombate`, branch `modocombate`.
 - `AR_FLOOR_Y = 592`, `AR_CROWD_RAIL_Y = 556` e telão `{420,106,440,54}` com moldura de 6 px e cabos a partir de y 46 (`iafight_arena.h`).
 - Início do round em x 420/860 (`StartRound`).
 - Pulo: 1080²/(2·2700) = 216 px de subida.
-- `Hurt()`: Elira 70×196, Codex 84×200, Claude 232×204.
-- Quadros IDLE: Elira 218 px de altura em escala 1, Claude 102 px × `CL_SCALE` 2 = 204 px.
+- `Hurt()`: Elira 70×196, Codinho 84×200, Claudinho 232×204.
+- Quadros IDLE: Elira 218 px de altura em escala 1, Claudinho 102 px × `CL_SCALE` 2 = 204 px.
 
 Como uma arena entra no jogo (já implementado):
 - A tela **ESCOLHA A ARENA** lê a tabela `ARENAS` em `src/iafight_arena.h`. Cada linha é um cartão.
