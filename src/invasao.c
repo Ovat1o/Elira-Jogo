@@ -78,6 +78,24 @@ static void SpawnWave(const Spawn *list, Vector2 center)
     }
 }
 
+static Texture2D UploadTrilinear(Image img)
+{
+    Texture2D t = LoadTextureFromImage(img);
+    if (t.id)
+    {
+        GenTextureMipmaps(&t);
+        SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    }
+    return t;
+}
+
+static Texture2D UploadTrilinearAndUnload(Image *img)
+{
+    Texture2D t = UploadTrilinear(*img);
+    UnloadImage(*img);
+    return t;
+}
+
 #define C_BG ((Color){12, 15, 24, 255})
 #define C_PANEL ((Color){18, 24, 38, 255})
 #define C_LINE ((Color){44, 62, 88, 255})
@@ -804,9 +822,7 @@ static void LoadHeart(const char *path)
         for (int x = 0; x < w; x++)
             if (px[y * w + x].a > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 > x0 && y1 > y0) ImageCrop(&img, (Rectangle){(float)x0, (float)y0, (float)(x1 - x0 + 1), (float)(y1 - y0 + 1)});
-    texHeart = LoadTextureFromImage(img);
-    GenTextureMipmaps(&texHeart);
-    SetTextureFilter(texHeart, TEXTURE_FILTER_TRILINEAR);
+    texHeart = UploadTrilinear(img);
     Image e = ImageCopy(img);
     Color *ep = (Color *)e.data;
     for (int i = 0; i < e.width * e.height; i++)
@@ -816,10 +832,7 @@ static void LoadHeart(const char *path)
         if (red || (c.r > 240 && c.g > 240 && c.b > 240)) ep[i] = (Color){0, 0, 0, 0};
         else if (c.a > 0) ep[i] = (Color){85, 100, 120, c.a};
     }
-    texHeartEmpty = LoadTextureFromImage(e);
-    GenTextureMipmaps(&texHeartEmpty);
-    SetTextureFilter(texHeartEmpty, TEXTURE_FILTER_TRILINEAR);
-    UnloadImage(e);
+    texHeartEmpty = UploadTrilinearAndUnload(&e);
     UnloadImage(img);
 }
 static void LoadFaces(const char *path)
@@ -938,7 +951,7 @@ static void LoadFaces(const char *path)
     }
 
     if (limH < h) ImageCrop(&img, (Rectangle){0, 0, (float)w, (float)limH});
-    texFaces = LoadTextureFromImage(img);
+    texFaces = UploadTrilinearAndUnload(&img);
     if (texFaces.id)
     {
         GenTextureMipmaps(&texFaces);
@@ -1410,22 +1423,14 @@ static void LoadRoomContent(int x, int y)
             obs[nObs++] = (Rectangle){f.x + f.width - 230, f.y + f.height - 140, 60, 60};
         }
         if (!rm->cleared)
-            for (const Spawn *s = SPAWN[stage][rm->slot]; s->type >= 0; s++)
-            {
-                if (s->fake) AddIllusion(c.x + s->x, c.y + s->y);
-                else AddEnemy(s->type, c.x + s->x, c.y + s->y);
-            }
+            SpawnWave(SPAWN[stage][rm->slot], c);
     }
     else if (rm->type == RT_ITEM)
     {
         if (!rm->taken) AddPickup(ST[stage].reward, c);
         if (!rm->cleared)
         {
-            for (const Spawn *s = SPAWN_ITEM[stage]; s->type >= 0; s++)
-            {
-                if (s->fake) AddIllusion(c.x + s->x, c.y + s->y);
-                else AddEnemy(s->type, c.x + s->x, c.y + s->y);
-            }
+            SpawnWave(SPAWN_ITEM[stage], c);
             Msg("ARTEFATO PROTEGIDO", "Derrote os guardas para liberar a recompensa.");
         }
     }
