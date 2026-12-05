@@ -72,6 +72,40 @@ Durante o desenvolvimento do projeto, os integrantes foram organizados em duplas
 | Beatriz + Luisa | Quarto de 2026 | Análise de viés algorítmico
 | Carlos + Tales | Quarto de 2048 | Mitigação do viés de alucinação
 
+## Novidades da Unidade 2
+
+A entrega da Unidade 1 corresponde à versão `v1.0.0` (22/10/2026), com as salas de 1990, 2008 e 2026, a introdução de 2048, o confronto final e o ranking em arquivo TXT. Na Unidade 2, o jogo recebeu:
+
+| Mudança | O que mudou |
+|---|---|
+| Sala de 2048 | Novo terminal de recuperação da A.R.1.3.L., com arquivos, comparação, anotações, sabotagens da Ariel e a frase final "EU DECIDO" |
+| Sala de 2026 refeita | A sala virou a Redação Digital: curadoria de manchetes, fontes reais e guia do editor contra o viés algorítmico |
+| Finais | Categorias de final Ruim, Padrão e Ótimo, a Rota Dourada e o final alcançado gravado no ranking |
+| Diário guia | Abas por época com pistas, passos, recompensas e dicas dos colecionáveis |
+| Colecionáveis ocultos | Um objeto escondido em cada época (rádio, celular de flip, smartphone e crachá digital) |
+| Modos extras | Modo Invasão (`src/invasao.c`) e IA FIGHT (`src/iafight.c`) |
+| Versão web | Compilação para navegador, com o ranking salvo no armazenamento do navegador |
+| Dados das missões | Textos, gabaritos e documentos das salas de 1990 e 2008 passaram para vetores de structs |
+
+### Dados das missões em vetores
+
+O conteúdo das missões fica em vetores de structs `static const` no topo de cada sala, em `src/funcoes.c`. As funções de desenho e de lógica leem esses vetores em vez de repetir textos e condições no meio do código. Para mudar um texto, uma dica ou o gabarito, basta editar o vetor.
+
+| Vetor | Sala | Conteúdo |
+|---|---|---|
+| `FILES_1990`, `FOLDER_ORDER_1990` | 1990 | Arquivos do puzzle de pastas e a ordem das pastas |
+| `MEMORY_1990_STATUS`, `TERMINAL_1990_STATUS`, `ROOM_1990_MESSAGES` | 1990 | Mensagens do minigame de memória, do terminal e da sala |
+| `EVIDENCE_2008` | 2008 | As 4 evidências: card do terminal, relatório, análise e posição de cada linha |
+| `EVIDENCE_PAIRS_2008` | 2008 | Gabarito da contestação: as 6 combinações de 2 provas e a resposta de cada uma |
+| `LORE_2008`, `ROOM_2008_MESSAGES` | 2008 | Documentos extras (Dr. Ramos e memorando) e mensagens da sala |
+| `ROOM_REWARD_TEXTS` | 1990 e 2008 | Textos das telas de recompensa |
+| `SOURCES_2026`, `POSTS_2026` | 2026 | Fontes reais e manchetes da curadoria |
+| `T2046_FILE_NAMES`, `T2046_CONFIG_OPTION` e afins | 2048 | Arquivos e opções de configuração do terminal |
+| `MISSION_BRIEFINGS` | Todas | Briefing de cada missão |
+| `JOURNAL_REWARDS`, `JOURNAL_HIDDEN_HINTS`, `JOURNAL_ROOM_TITLES` | Diário | Recompensas, dicas e títulos do diário |
+| `HIDDEN_ITEMS` | Todas | Colecionáveis ocultos |
+| `FINAL_INTRO_LINES`, `FINAL_DECISION_LINES` | Confronto | Falas do confronto final |
+
 
 ***
 
