@@ -41,6 +41,27 @@ static bool ConfigureAssetDirectory(void)
     return false;
 }
 
+static bool AdvanceIntroClicked(void)
+{
+    return Clicked((Rectangle){490, 575, 300, 58}) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE);
+}
+
+static void EnterYearRoom(GameState *game, bool *unlockedFlag, int journalTab, GameScreen nextScreen, const char *msg)
+{
+    if (unlockedFlag) *unlockedFlag = true;
+    game->journalYearTab = journalTab;
+    game->journalPage = 0;
+    game->screen = nextScreen;
+    if (msg) SetMessage(game, msg);
+}
+
+static void SyncAmbientVolume(const GameState *game, Music ambientBgm, bool bgmLoaded)
+{
+    if (!bgmLoaded) return;
+    bool mute = game->musicMuted || game->screen == SCREEN_INVASION || game->screen == SCREEN_IAFIGHT;
+    SetMusicVolume(ambientBgm, mute ? 0.0f : g_musicVolume);
+}
+
 static bool ValidateRequiredAssets(void)
 {
     const char *required[] = {
@@ -176,7 +197,7 @@ int main(int argc, char **argv)
 
         if (bgmLoaded)
         {
-            SetMusicVolume(ambientBgm, (game.musicMuted || game.screen == SCREEN_INVASION || game.screen == SCREEN_IAFIGHT) ? 0.0f : g_musicVolume);
+            SyncAmbientVolume(&game, ambientBgm, bgmLoaded);
             UpdateMusicStream(ambientBgm);
         }
 
@@ -199,7 +220,7 @@ int main(int argc, char **argv)
             game.musicMuted = !game.musicMuted;
             if (bgmLoaded)
             {
-                SetMusicVolume(ambientBgm, (game.musicMuted || game.screen == SCREEN_INVASION || game.screen == SCREEN_IAFIGHT) ? 0.0f : g_musicVolume);
+                SyncAmbientVolume(&game, ambientBgm, bgmLoaded);
             }
             SetMessage(&game, game.musicMuted ? "Música ambiente desativada [Mudo]."
                                               : "Música ambiente ativada.");
@@ -255,53 +276,35 @@ int main(int argc, char **argv)
                 UpdateCinematicIntro(&game);
                 break;
             case SCREEN_INTRO:
-                if (Clicked((Rectangle){490, 575, 300, 58}) ||
-                    IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                if (AdvanceIntroClicked())
                 {
                     ResetDemo(&game);
                     game.screen = SCREEN_ROOM_2;
                 }
                 break;
             case SCREEN_INTRO_2008:
-                if (Clicked((Rectangle){490, 575, 300, 58}) ||
-                    IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
-                {
-                    game.year2008Unlocked = true;
-                    game.journalYearTab = 1;
-                    game.journalPage = 0;
-                    game.screen = SCREEN_ROOM_2008;
-                    SetMessage(&game, "Salto temporal concluído: Escritório de Vigilância // ANO 2008.");
-                }
+                if (AdvanceIntroClicked())
+                    EnterYearRoom(&game, &game.year2008Unlocked, 1, SCREEN_ROOM_2008,
+                                "Salto temporal concluido: Escritorio de Vigilancia // ANO 2008.");
                 break;
             case SCREEN_INTRO_2026:
-                if (Clicked((Rectangle){490, 575, 300, 58}) ||
-                    IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
-                {
-                    game.year2026Unlocked = true;
-                    game.journalYearTab = 2;
-                    game.journalPage = 0;
-                    game.screen = SCREEN_ROOM_2026;
-                    SetMessage(&game, "Salto temporal concluído: Redação Digital // ANO 2026.");
-                }
+                if (AdvanceIntroClicked())
+                    EnterYearRoom(&game, &game.year2026Unlocked, 2, SCREEN_ROOM_2026,
+                                "Salto temporal concluido: Laboratorio de Sintese // ANO 2026.");
                 break;
             case SCREEN_INTRO_2046:
-                if (Clicked((Rectangle){490, 575, 300, 58}) ||
-                    IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                if (AdvanceIntroClicked())
                 {
                     InitTerminal2046(&game);
-                    game.screen = SCREEN_TERMINAL_2046;
-                    SetMessage(&game, "Salto temporal concluído: Terminal de Recuperação // ANO 2048.");
+                    EnterYearRoom(&game, NULL, game.journalYearTab, SCREEN_TERMINAL_2046,
+                                "Salto temporal concluído: Terminal de Recuperação // ANO 2048.");
                 }
                 break;
             case SCREEN_INTRO_2048:
-                if (Clicked((Rectangle){490, 575, 300, 58}) ||
-                    IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
+                if (AdvanceIntroClicked())
                 {
-                    game.year2048Unlocked = true;
-                    game.journalYearTab = 3;
-                    game.journalPage = 0;
                     InitFinalDialogue(&game);
-                    game.screen = SCREEN_FINAL_DIALOGUE;
+                    EnterYearRoom(&game, &game.year2048Unlocked, 3, SCREEN_FINAL_DIALOGUE, NULL);
                 }
                 break;
             case SCREEN_ROOM:
@@ -402,6 +405,7 @@ int main(int argc, char **argv)
         ClearBackground(VOID_COLOR);
         switch (game.screen)
         {
+            
             case SCREEN_TITLE: DrawTitle(); break;
             case SCREEN_SETTINGS: DrawSettings(&game); break;
             case SCREEN_PLAYER_NAME: DrawPlayerName(&game); break;
@@ -414,14 +418,12 @@ int main(int argc, char **argv)
             case SCREEN_ROOM:
                 DrawRoom(&game);
                 DrawHud(&game);
-                if (game.journalOpen) DrawJournal(&game);
                 break;
             case SCREEN_TERMINAL: DrawTerminal(&game); break;
             case SCREEN_RESULT: DrawResult(&game); break;
             case SCREEN_ROOM_2:
                 DrawRoom2(&game);
                 DrawHudRoom2(&game);
-                if (game.journalOpen) DrawJournal(&game);
                 break;
             case SCREEN_MEMORY_1990:
                 DrawRoom2(&game);
@@ -438,7 +440,6 @@ int main(int argc, char **argv)
                 DrawRoom2008(&game);
                 DrawHudRoom2008(&game);
                 if (game.activeDocument2008 >= 0) DrawDocumentViewer2008(&game);
-                if (game.journalOpen) DrawJournal(&game);
                 break;
             case SCREEN_PUZZLE_2008:
                 DrawPuzzle2008(&game);
@@ -450,14 +451,12 @@ int main(int argc, char **argv)
             case SCREEN_ROOM_2026:
                 DrawRoom2026(&game);
                 DrawHudRoom2026(&game);
-                if (game.journalOpen) DrawJournal(&game);
                 break;
             case SCREEN_RESULT_2026:
                 DrawResult2026(&game);
                 break;
             case SCREEN_TERMINAL_2046:
                 DrawTerminal2046(&game);
-                if (game.journalOpen) DrawJournal(&game);
                 break;
             case SCREEN_RESULT_2046:
                 DrawResult2046(&game);
@@ -479,8 +478,13 @@ int main(int argc, char **argv)
                 break;
             case SCREEN_FAILURE: DrawFailure(); break;
         }
+        bool canShowJournal = (game.screen == SCREEN_ROOM || game.screen == SCREEN_ROOM_2 ||
+                       game.screen == SCREEN_ROOM_2008 || game.screen == SCREEN_ROOM_2026 ||
+                       game.screen == SCREEN_TERMINAL_2046);
+        if (canShowJournal && game.journalOpen) DrawJournal(&game);
         DrawPhaseControls(&game);
         EndTextureMode();
+        SyncAmbientVolume(&game, ambientBgm, bgmLoaded);
 
         /* 2. Desenha a textura escalonada para a janela atual / tela cheia */
         BeginDrawing();
