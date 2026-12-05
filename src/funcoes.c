@@ -1451,6 +1451,295 @@ static const MemoryStatus1990Def MEMORY_1990_STATUS[MEMORY1990_STATE_COUNT] = {
      "STATUS: PROCESSANDO VERIFICAÇÃO...", {200, 200, 200, 255}}
 };
 
+/* --- SALA 2008: EVIDENCIAS DO TERMINAL DE VIGILANCIA --- */
+
+#define EVIDENCE2008_COUNT 4   /* documentos que podem virar prova (0..3) */
+#define EVIDENCE2008_FACTS 4   /* maximo de linhas de dados por documento */
+#define EVIDENCE2008_NOTES 4   /* maximo de linhas de analise por documento */
+#define EVIDENCE2008_PICK  2   /* quantas provas o jogador precisa escolher */
+
+/* Uma linha de texto: posicao vertical (relativa ao topo do texto) e cor.
+   text == NULL marca o fim da lista. */
+typedef struct TextLine2008
+{
+    const char *text;
+    int dy;
+    Color color;
+} TextLine2008;
+
+/* Documento que pode ser escolhido como prova na contestacao */
+typedef struct Evidence2008Def
+{
+    const char *cardTitle;     /* titulo do card no terminal */
+    const char *cardSource;    /* origem do documento no card */
+    const char *shortName;     /* nome curto no slot "PROVA 1/2" */
+    const char *windowTitle;   /* barra de titulo do visualizador */
+    const char *reportTitle;   /* titulo do relatorio (coluna direita) */
+    int ruleWidth;             /* largura da linha abaixo do titulo */
+    TextLine2008 facts[EVIDENCE2008_FACTS];
+    Rectangle box;             /* quadro de analise: x/y relativos ao texto */
+    const char *analysisTitle; /* titulo do quadro de analise */
+    int analysisTitleDy;
+    Color analysisTitleColor;
+    Color boxFill;
+    Color boxBorder;
+    TextLine2008 analysis[EVIDENCE2008_NOTES];
+    const char *footnote;      /* observacao abaixo da imagem (NULL = nenhuma) */
+} Evidence2008Def;
+
+static const Evidence2008Def EVIDENCE_2008[EVIDENCE2008_COUNT] = {
+    {
+        "1. COMPARAÇÃO FACIAL (DRONE)",
+        "FONTE: DRONE ALPHA-4",
+        "DOC 1: DRONE (78%)",
+        "EVIDÊNCIA 01 // COMPARAÇÃO BIOMÉTRICA (DRONE)",
+        "RELATÓRIO DE RECONHECIMENTO FACIAL - DRONE ALPHA-4", 460,
+        {
+            {"ALVO DETECTADO: Lucas Silva (Registro #AR-2008-09)", 38, {24, 32, 44, 255}},
+            {"LOCAL DO AVISTAMENTO: Praça Central (Setor Leste)", 64, {55, 68, 84, 255}},
+            {"HORÁRIO INFORMADO: 14:30:00", 90, {185, 105, 12, 255}},
+            {"ÍNDICE DE CONFIANÇA: 78% (Grau de incerteza elevado)", 116, {195, 42, 35, 255}}
+        },
+        {0, 150, 470, 124},
+        "PARECER PERICIAL:", 162, {175, 38, 32, 255},
+        {252, 242, 240, 255}, {210, 120, 115, 255},
+        {
+            {"- Imagem aérea com forte granulação e desfoque de movimento.", 186, {45, 55, 68, 255}},
+            {"- O algoritmo assume correspondência aproximada sem prova cabal.", 208, {45, 55, 68, 255}},
+            {"- Sozinha, esta imagem NÃO comprova que o alvo estava no local.", 232, {185, 35, 30, 255}},
+            {NULL, 0, {0, 0, 0, 0}}
+        },
+        "Obs: Necessita de contraprova cronológica para demonstrar o erro."
+    },
+    {
+        "2. PANFLETO DA REVOLTA",
+        "FONTE: PRAÇA CENTRAL",
+        "DOC 2: PANFLETO",
+        "EVIDÊNCIA 02 // PANFLETO DA REVOLTA POPULAR",
+        "DOCUMENTO APREENDIDO: PANFLETO DE ATIVISMO", 440,
+        {
+            {"LOCAL DA APREENSÃO: Praça Central (Manhã do protesto)", 38, {24, 32, 44, 255}},
+            {"HORÁRIO INFORMADO NO PANFLETO: 10:00 às 13:00", 64, {185, 105, 12, 255}},
+            {NULL, 0, {0, 0, 0, 0}},
+            {NULL, 0, {0, 0, 0, 0}}
+        },
+        {0, 105, 450, 160},
+        "ANÁLISE PERICIAL:", 120, {165, 95, 12, 255},
+        {252, 246, 228, 255}, {210, 165, 75, 255},
+        {
+            {"- O panfleto cita nominalmente Lucas Silva como líder civil.", 148, {45, 55, 68, 255}},
+            {"- Explica o motivo pelo qual a IA o inseriu na lista de alvos.", 172, {45, 55, 68, 255}},
+            {"- PORÉM, a marcha terminou às 13:00. O panfleto NÃO prova", 198, {185, 85, 15, 255}},
+            {"  onde ele estava às 14:30 (horário do suposto disparo).", 220, {185, 85, 15, 255}}
+        },
+        NULL
+    },
+    {
+        "3. REGISTRO DA CATRACA",
+        "FONTE: PORTARIA DA SEDE",
+        "DOC 3: CATRACA (14:15)",
+        "EVIDÊNCIA 03 // RELATÓRIO DA CATRACA BIOMÉTRICA",
+        "REGISTRO FORMAL: LOG DA CATRACA ELETRÔNICA", 400,
+        {
+            {"LOCAL DO REGISTRO: Sede da Empresa (a 12 km da Praça)", 42, {24, 32, 44, 255}},
+            {"HORÁRIO DO ACESSO: 14:15:08", 68, {25, 138, 62, 255}},
+            {NULL, 0, {0, 0, 0, 0}},
+            {NULL, 0, {0, 0, 0, 0}}
+        },
+        {0, 105, 415, 160},
+        "IMPORTÂNCIA PARA A CONTESTAÇÃO:", 120, {22, 122, 52, 255},
+        {235, 248, 238, 255}, {75, 168, 102, 255},
+        {
+            {"- Comprova formalmente a entrada de Lucas no prédio às 14:15.", 148, {40, 52, 65, 255}},
+            {"- O prédio fica a 12 km de distância da manifestação.", 172, {40, 52, 65, 255}},
+            {"- PORÉM, sozinho, o registro de ponto requer comprovação de", 198, {165, 95, 12, 255}},
+            {"  que ele permaneceu dentro no momento exato do disparo (14:30).", 220, {165, 95, 12, 255}}
+        },
+        NULL
+    },
+    {
+        "4. CÂMERA INTERNA CFTV",
+        "FONTE: SUBSOLO (SERVIDORES)",
+        "DOC 4: CFTV (14:30)",
+        "EVIDÊNCIA 04 // GRAVAÇÃO INTERNA CFTV (SERVIDORES)",
+        "CIRCUITO FECHADO (CFTV): SALA DE SERVIDORES", 420,
+        {
+            {"LOCAL DA GRAVAÇÃO: Subsolo da Empresa (Rack de Redes)", 42, {24, 32, 44, 255}},
+            {"TIMESTAMP EXATO DA CÂMERA: 14:30:12", 68, {25, 138, 62, 255}},
+            {NULL, 0, {0, 0, 0, 0}},
+            {NULL, 0, {0, 0, 0, 0}}
+        },
+        {0, 105, 430, 160},
+        "IMPORTÂNCIA PARA A CONTESTAÇÃO:", 120, {22, 122, 52, 255},
+        {235, 248, 238, 255}, {75, 168, 102, 255},
+        {
+            {"- Imagem estática nítida de Lucas trabalhando nos servidores.", 148, {40, 52, 65, 255}},
+            {"- O horário bate no EXATO MINUTO em que o drone afirma tê-lo visto.", 172, {22, 128, 55, 255}},
+            {"- Quando combinada com o Registro de Entrada (#3), cria", 198, {165, 95, 12, 255}},
+            {"  um ÁLIBI COMPLETO E IRREFUTÁVEL de falso positivo!", 220, {22, 128, 55, 255}}
+        },
+        NULL
+    }
+};
+
+/* Gabarito da contestacao: resultado de cada par possivel de provas */
+typedef struct EvidencePair2008Def
+{
+    int first;             /* indice da 1a prova (menor) */
+    int second;            /* indice da 2a prova (maior) */
+    bool correct;          /* true = par que comprova o falso positivo */
+    const char *feedback;  /* mensagem exibida no terminal */
+} EvidencePair2008Def;
+
+#define EVIDENCE2008_PAIR_COUNT 6
+
+static const EvidencePair2008Def EVIDENCE_PAIRS_2008[EVIDENCE2008_PAIR_COUNT] = {
+    {2, 3, true,  "FALSO POSITIVO COMPROVADO! A catraca e o CFTV provam presença na empresa às 14:30."},
+    {0, 1, false, "(-1 VIDA) A foto borrada e o panfleto citam o alvo, mas não provam onde ele estava às 14:30."},
+    {0, 2, false, "(-1 VIDA) O registro de ponto indica entrada, mas falta prova visual de permanência às 14:30."},
+    {0, 3, false, "(-1 VIDA) A câmera interna mostra presença, mas precisa do registro formal de entrada."},
+    {1, 2, false, "(-1 VIDA) O panfleto indica ativismo matutino (10h-13h), mas não comprova o álibi às 14:30."},
+    {1, 3, false, "(-1 VIDA) O panfleto indica ativismo matutino (10h-13h), mas não comprova o álibi às 14:30."}
+};
+
+/* Usado apenas se o par escolhido nao estiver na tabela acima */
+static const char *const EVIDENCE2008_FALLBACK_FEEDBACK =
+    "(-1 VIDA) Evidências insuficientes para comprovar o falso positivo. Tente outra combinação.";
+
+/* --- SALA 2008: DOCUMENTOS EXTRAS (descoberta opcional, indices 4 e 5) --- */
+
+#define LORE2008_COUNT 2
+#define LORE2008_BODY  5
+
+typedef struct Lore2008Def
+{
+    const char *windowTitle;
+    const char *title;
+    Color titleColor;
+    Color ruleColor;          /* linha abaixo do titulo */
+    Color boxFill;
+    Color boxBorder;
+    int firstLineSize;        /* a 1a linha do corpo funciona como citacao/assunto */
+    TextLine2008 body[LORE2008_BODY];
+    const char *clauseTitle;  /* clausula que leva a acao opcional */
+    int clauseTitleDy;
+    Color clauseTitleColor;
+    TextLine2008 clause[2];
+    const char *banner;       /* faixa de confirmacao no rodape */
+    Color bannerText;
+    Color bannerFill;
+    Color bannerBorder;
+} Lore2008Def;
+
+static const Lore2008Def LORE_2008[LORE2008_COUNT] = {
+    {
+        "ARQUIVO HISTÓRICO // ANOTAÇÕES DO DR. RAMOS (2004)",
+        "CADERNO DE PESQUISAS DO DR. RAMOS // ANO 2004", {155, 92, 18, 255}, {195, 165, 115, 255},
+        {252, 248, 236, 255}, {185, 148, 88, 255},
+        16,
+        {
+            {"\"O reconhecimento facial foi desenvolvido para resgatar seres humanos.\"", 60, {155, 88, 14, 255}},
+            {"Criamos esta rede neural para encontrar crianças perdidas em multidões", 95, {35, 45, 58, 255}},
+            {"e sobreviventes soterrados sob escombros de catástrofes naturais.", 120, {35, 45, 58, 255}},
+            {"A visão computacional deve ser um farol de acolhimento e proteção da vida.", 145, {35, 45, 58, 255}},
+            {"Jamais imaginei que a máquina seria transformada em cárcere e censura.", 170, {175, 52, 38, 255}}
+        },
+        "DIRETRIZ DE PROTEÇÃO ÉTICA LOCAL:", 205, {28, 82, 142, 255},
+        {
+            {"\"Para evitar que um governo tirânico use esta instalação para ataques,", 225, {55, 65, 78, 255}},
+            {"o despacho automático pode ser desligado localmente, preservando todas as provas.\"", 245, {24, 128, 58, 255}}
+        },
+        "[REGISTRO HUMANITÁRIO ARQUIVADO NO DIÁRIO COM SUCESSO]",
+        {22, 125, 52, 255}, {228, 246, 234, 255}, {45, 155, 78, 255}
+    },
+    {
+        "CONFIDENCIAL // MEMORANDO MINISTÉRIO DA SEGURANÇA (2008)",
+        "MINISTÉRIO DA SEGURANÇA PÚBLICA // DIRETRIZ SEC-402 (2008)", {185, 38, 32, 255}, {215, 135, 130, 255},
+        {252, 242, 242, 255}, {195, 85, 80, 255},
+        15,
+        {
+            {"ASSUNTO: Adaptação de Algoritmos Biométricos para Neutralização de Dissidentes", 60, {175, 35, 30, 255}},
+            {"1. Fica ordenada a integração dos algoritmos do Dr. Ramos aos drones de ataque.", 95, {35, 45, 58, 255}},
+            {"2. Qualquer indivíduo com similaridade superior a 75% em protestos será visado.", 120, {35, 45, 58, 255}},
+            {"3. Prioriza-se velocidade de resposta sobre a certeza da identificação.", 145, {185, 75, 22, 255}},
+            {NULL, 0, {0, 0, 0, 0}}
+        },
+        "CLÁUSULA DE MANUTENÇÃO LOCAL:", 185, {165, 95, 12, 255},
+        {
+            {"\"O controle de despacho automático de drones da filial pode ser suspenso", 205, {55, 65, 78, 255}},
+            {"no menu 'Configuração da Instalação' do computador para manutenção dos logs.\"", 225, {28, 82, 142, 255}}
+        },
+        "[DESVIO GOVERNAMENTAL CONFIRMADO: PISTA DE OVERRIDE LIBERADA]",
+        {165, 95, 12, 255}, {254, 245, 222, 255}, {205, 145, 35, 255}
+    }
+};
+
+/* Mensagens das acoes da sala 2008 */
+enum
+{
+    MSG2008_EVIDENCE_REMOVED = 0,
+    MSG2008_EVIDENCE_MARKED,
+    MSG2008_EVIDENCE_LIMIT,
+    MSG2008_EVIDENCE_LIMIT_TERMINAL,
+    MSG2008_ORDER_SUSPENDED,
+    MSG2008_OPTIONAL_UNLOCKED,
+    MSG2008_OPTIONAL_DONE,
+    MSG2008_GO_2026,
+    MSG2008_COUNT
+};
+
+static const char *const ROOM_2008_MESSAGES[MSG2008_COUNT] = {
+    "Evidência removida do painel de contestação.",
+    "Evidência marcada para contestação no computador!",
+    "Máximo de 2 evidências já selecionadas. Desmarque uma para trocar.",
+    "Máximo de 2 evidências atingido. Remova uma para trocar.",
+    "ORDEM SUSPENSA! Drones cancelados. O CD de Memória foi ejetado pelo drive.",
+    "Pista correlacionada: Acesso de Administrador liberado no computador!",
+    "Envio automático da filial desativado. Registros forenses preservados!",
+    "Laboratório de Síntese A.R.1.3.L. // ANO 2026."
+};
+
+/* Procura no gabarito o par formado pelas duas provas marcadas.
+   Retorna NULL se o jogador nao marcou exatamente 2 provas. */
+static const EvidencePair2008Def *FindSelectedPair2008(const GameState *game)
+{
+    int picked[EVIDENCE2008_PICK] = {-1, -1};
+    int count = 0;
+    for (int i = 0; i < EVIDENCE2008_COUNT; i++)
+    {
+        if (game->puzzle2008Selected[i])
+        {
+            if (count >= EVIDENCE2008_PICK) return NULL;
+            picked[count++] = i;
+        }
+    }
+    if (count != EVIDENCE2008_PICK) return NULL;
+
+    for (int p = 0; p < EVIDENCE2008_PAIR_COUNT; p++)
+    {
+        if (EVIDENCE_PAIRS_2008[p].first == picked[0] && EVIDENCE_PAIRS_2008[p].second == picked[1])
+        {
+            return &EVIDENCE_PAIRS_2008[p];
+        }
+    }
+    return NULL;
+}
+
+/* Marca o documento 0..5 da sala 2008 como lido (atualiza o diario) */
+static void MarkDocument2008Examined(GameState *game, int doc)
+{
+    switch (doc)
+    {
+        case 0: game->doc2008FaceExamined = true; break;
+        case 1: game->doc2008FlyerExamined = true; break;
+        case 2: game->doc2008EntryExamined = true; break;
+        case 3: game->doc2008CameraExamined = true; break;
+        case 4: game->doc2008FatherOriginExamined = true; break;
+        case 5: game->doc2008GovContractExamined = true; break;
+        default: break;
+    }
+}
+
 void InitRoom2Puzzle(GameState *game)
 {
     game->memory1990Completed = false;
@@ -6081,6 +6370,63 @@ static void DrawCorpButton2008(Rectangle bounds, const char *label, Color baseCo
     DrawGameText(label, tx, ty, fontSize, enabled ? RAYWHITE : (Color){225, 230, 238, 255});
 }
 
+/* Desenha a coluna de texto de uma evidencia (dados do vetor EVIDENCE_2008) */
+static void DrawEvidenceReport2008(const Evidence2008Def *ev, Rectangle contentBox, int tx)
+{
+    int ty = (int)(contentBox.y + 30);
+    DrawGameText(ev->reportTitle, tx, ty, 17, (Color){28, 72, 128, 255});
+    DrawLine(tx, ty + 24, tx + ev->ruleWidth, ty + 24, (Color){145, 168, 196, 255});
+
+    for (int i = 0; i < EVIDENCE2008_FACTS && ev->facts[i].text != NULL; i++)
+    {
+        DrawGameText(ev->facts[i].text, tx, ty + ev->facts[i].dy, 15, ev->facts[i].color);
+    }
+
+    Rectangle box = {(float)tx + ev->box.x, (float)ty + ev->box.y, ev->box.width, ev->box.height};
+    DrawRectangleRounded(box, 0.06f, 6, ev->boxFill);
+    DrawRectangleRoundedLinesEx(box, 0.06f, 6, 1.5f, ev->boxBorder);
+    DrawGameText(ev->analysisTitle, tx + 14, ty + ev->analysisTitleDy, 14, ev->analysisTitleColor);
+    for (int i = 0; i < EVIDENCE2008_NOTES && ev->analysis[i].text != NULL; i++)
+    {
+        DrawGameText(ev->analysis[i].text, tx + 14, ty + ev->analysis[i].dy, 14, ev->analysis[i].color);
+    }
+
+    if (ev->footnote != NULL)
+    {
+        DrawGameText(ev->footnote, (int)contentBox.x + 30, (int)(contentBox.y + 320), 15, (Color){85, 98, 115, 255});
+    }
+}
+
+/* Desenha um documento extra da sala 2008 (dados do vetor LORE_2008) */
+static void DrawLoreDocument2008(const Lore2008Def *lore, Rectangle contentBox)
+{
+    int tx = (int)(contentBox.x + 35);
+    int ty = (int)(contentBox.y + 25);
+    DrawGameText(lore->title, tx, ty, 18, lore->titleColor);
+    DrawLine(tx, ty + 26, tx + 710, ty + 26, lore->ruleColor);
+
+    Rectangle box = {(float)tx, (float)(ty + 42), 710, 250};
+    DrawRectangleRounded(box, 0.04f, 6, lore->boxFill);
+    DrawRectangleRoundedLinesEx(box, 0.04f, 6, 1.8f, lore->boxBorder);
+
+    for (int i = 0; i < LORE2008_BODY && lore->body[i].text != NULL; i++)
+    {
+        int size = (i == 0) ? lore->firstLineSize : 15;
+        DrawGameText(lore->body[i].text, tx + 24, ty + lore->body[i].dy, size, lore->body[i].color);
+    }
+
+    DrawGameText(lore->clauseTitle, tx + 24, ty + lore->clauseTitleDy, 14, lore->clauseTitleColor);
+    for (int i = 0; i < 2; i++)
+    {
+        DrawGameText(lore->clause[i].text, tx + 24, ty + lore->clause[i].dy, 13, lore->clause[i].color);
+    }
+
+    Rectangle banner = {(float)tx, (float)(ty + 310), 710, 60};
+    DrawRectangleRounded(banner, 0.08f, 6, lore->bannerFill);
+    DrawRectangleRoundedLinesEx(banner, 0.08f, 6, 1.5f, lore->bannerBorder);
+    DrawGameText(lore->banner, tx + 24, ty + 330, 15, lore->bannerText);
+}
+
 void DrawDocumentViewer2008(const GameState *game)
 {
     if (game->activeDocument2008 < 0) return;
@@ -6101,16 +6447,10 @@ void DrawDocumentViewer2008(const GameState *game)
     DrawRectangleRounded((Rectangle){headerBar.x + 2, headerBar.y + 2, headerBar.width - 4, 20}, 0.12f, 6, Fade(RAYWHITE, 0.22f));
     DrawRectangleRoundedLinesEx(headerBar, 0.12f, 6, 1.5f, (Color){22, 58, 104, 255});
 
-    const char *headerTitles[6] = {
-        "EVIDÊNCIA 01 // COMPARAÇÃO BIOMÉTRICA (DRONE)",
-        "EVIDÊNCIA 02 // PANFLETO DA REVOLTA POPULAR",
-        "EVIDÊNCIA 03 // RELATÓRIO DA CATRACA BIOMÉTRICA",
-        "EVIDÊNCIA 04 // GRAVAÇÃO INTERNA CFTV (SERVIDORES)",
-        "ARQUIVO HISTÓRICO // ANOTAÇÕES DO DR. RAMOS (2004)",
-        "CONFIDENCIAL // MEMORANDO MINISTÉRIO DA SEGURANÇA (2008)"
-    };
+    const char *headerTitle = (doc < EVIDENCE2008_COUNT) ? EVIDENCE_2008[doc].windowTitle
+                                                         : LORE_2008[doc - EVIDENCE2008_COUNT].windowTitle;
     DrawCircle((int)headerBar.x + 22, (int)headerBar.y + 23, 6.0f, GOLD_COLOR);
-    DrawGameText(headerTitles[doc], (int)(headerBar.x + 38), (int)(headerBar.y + 14), 18, RAYWHITE);
+    DrawGameText(headerTitle, (int)(headerBar.x + 38), (int)(headerBar.y + 14), 18, RAYWHITE);
 
     /* Area visual interna do dossie (Folha clara corporativa) */
     Rectangle contentBox = {panel.x + 24, panel.y + 66, panel.width - 48, 486};
@@ -6143,25 +6483,7 @@ void DrawDocumentViewer2008(const GameState *game)
         DrawRectangle((int)imgRec.x, (int)(imgRec.y + imgRec.height - 34), (int)imgRec.width, 34, (Color){185, 42, 36, 255});
         DrawGameText("SIMILARIDADE: 78%", (int)imgRec.x + 40, (int)(imgRec.y + imgRec.height - 24), 16, RAYWHITE);
 
-        int tx = (int)(imgRec.x + imgRec.width + 30);
-        int ty = (int)(contentBox.y + 30);
-        DrawGameText("RELATÓRIO DE RECONHECIMENTO FACIAL - DRONE ALPHA-4", tx, ty, 17, (Color){28, 72, 128, 255});
-        DrawLine(tx, ty + 24, tx + 460, ty + 24, (Color){145, 168, 196, 255});
-
-        DrawGameText("ALVO DETECTADO: Lucas Silva (Registro #AR-2008-09)", tx, ty + 38, 15, (Color){24, 32, 44, 255});
-        DrawGameText("LOCAL DO AVISTAMENTO: Praça Central (Setor Leste)", tx, ty + 64, 15, (Color){55, 68, 84, 255});
-        DrawGameText("HORÁRIO INFORMADO: 14:30:00", tx, ty + 90, 15, (Color){185, 105, 12, 255});
-        DrawGameText("ÍNDICE DE CONFIANÇA: 78% (Grau de incerteza elevado)", tx, ty + 116, 15, (Color){195, 42, 35, 255});
-
-        Rectangle noteBox = {(float)tx, (float)(ty + 150), 470, 124};
-        DrawRectangleRounded(noteBox, 0.06f, 6, (Color){252, 242, 240, 255});
-        DrawRectangleRoundedLinesEx(noteBox, 0.06f, 6, 1.5f, (Color){210, 120, 115, 255});
-        DrawGameText("PARECER PERICIAL:", tx + 14, ty + 162, 14, (Color){175, 38, 32, 255});
-        DrawGameText("- Imagem aérea com forte granulação e desfoque de movimento.", tx + 14, ty + 186, 14, (Color){45, 55, 68, 255});
-        DrawGameText("- O algoritmo assume correspondência aproximada sem prova cabal.", tx + 14, ty + 208, 14, (Color){45, 55, 68, 255});
-        DrawGameText("- Sozinha, esta imagem NÃO comprova que o alvo estava no local.", tx + 14, ty + 232, 14, (Color){185, 35, 30, 255});
-
-        DrawGameText("Obs: Necessita de contraprova cronológica para demonstrar o erro.", (int)contentBox.x + 30, (int)(contentBox.y + 320), 15, (Color){85, 98, 115, 255});
+        DrawEvidenceReport2008(&EVIDENCE_2008[0], contentBox, (int)(imgRec.x + imgRec.width + 30));
     }
     else if (doc == 1)
     {
@@ -6181,22 +6503,7 @@ void DrawDocumentViewer2008(const GameState *game)
         DrawGameText("Marcha Matutina: 10h às 13h", (int)flyerPaper.x + 28, (int)flyerPaper.y + 215, 14, (Color){85, 75, 60, 255});
         DrawGameText("[APREENDIDO PELA POLÍCIA]", (int)flyerPaper.x + 24, (int)flyerPaper.y + 265, 13, (Color){185, 38, 32, 255});
 
-        int tx = (int)(flyerPaper.x + flyerPaper.width + 35);
-        int ty = (int)(contentBox.y + 30);
-        DrawGameText("DOCUMENTO APREENDIDO: PANFLETO DE ATIVISMO", tx, ty, 17, (Color){28, 72, 128, 255});
-        DrawLine(tx, ty + 24, tx + 440, ty + 24, (Color){145, 168, 196, 255});
-
-        DrawGameText("LOCAL DA APREENSÃO: Praça Central (Manhã do protesto)", tx, ty + 38, 15, (Color){24, 32, 44, 255});
-        DrawGameText("HORÁRIO INFORMADO NO PANFLETO: 10:00 às 13:00", tx, ty + 64, 15, (Color){185, 105, 12, 255});
-
-        Rectangle boxP = {(float)tx, (float)(ty + 105), 450, 160};
-        DrawRectangleRounded(boxP, 0.06f, 6, (Color){252, 246, 228, 255});
-        DrawRectangleRoundedLinesEx(boxP, 0.06f, 6, 1.5f, (Color){210, 165, 75, 255});
-        DrawGameText("ANÁLISE PERICIAL:", tx + 14, ty + 120, 14, (Color){165, 95, 12, 255});
-        DrawGameText("- O panfleto cita nominalmente Lucas Silva como líder civil.", tx + 14, ty + 148, 14, (Color){45, 55, 68, 255});
-        DrawGameText("- Explica o motivo pelo qual a IA o inseriu na lista de alvos.", tx + 14, ty + 172, 14, (Color){45, 55, 68, 255});
-        DrawGameText("- PORÉM, a marcha terminou às 13:00. O panfleto NÃO prova", tx + 14, ty + 198, 14, (Color){185, 85, 15, 255});
-        DrawGameText("  onde ele estava às 14:30 (horário do suposto disparo).", tx + 14, ty + 220, 14, (Color){185, 85, 15, 255});
+        DrawEvidenceReport2008(&EVIDENCE_2008[1], contentBox, (int)(flyerPaper.x + flyerPaper.width + 35));
     }
     else if (doc == 2)
     {
@@ -6221,22 +6528,7 @@ void DrawDocumentViewer2008(const GameState *game)
         DrawGameText("SAÍDA: [EM ABERTO / EXPEDIENTE EM CURSO]", (int)cardRec.x + 20, (int)cardRec.y + 220, 12, (Color){165, 45, 35, 255});
         DrawGameText("Carimbo do Servidor Central // Não alterado", (int)cardRec.x + 20, (int)cardRec.y + 245, 11, (Color){95, 105, 118, 255});
 
-        int tx = (int)(cardRec.x + cardRec.width + 35);
-        int ty = (int)(contentBox.y + 30);
-        DrawGameText("REGISTRO FORMAL: LOG DA CATRACA ELETRÔNICA", tx, ty, 17, (Color){28, 72, 128, 255});
-        DrawLine(tx, ty + 24, tx + 400, ty + 24, (Color){145, 168, 196, 255});
-
-        DrawGameText("LOCAL DO REGISTRO: Sede da Empresa (a 12 km da Praça)", tx, ty + 42, 15, (Color){24, 32, 44, 255});
-        DrawGameText("HORÁRIO DO ACESSO: 14:15:08", tx, ty + 68, 15, (Color){25, 138, 62, 255});
-
-        Rectangle boxE = {(float)tx, (float)(ty + 105), 415, 160};
-        DrawRectangleRounded(boxE, 0.06f, 6, (Color){235, 248, 238, 255});
-        DrawRectangleRoundedLinesEx(boxE, 0.06f, 6, 1.5f, (Color){75, 168, 102, 255});
-        DrawGameText("IMPORTÂNCIA PARA A CONTESTAÇÃO:", tx + 14, ty + 120, 14, (Color){22, 122, 52, 255});
-        DrawGameText("- Comprova formalmente a entrada de Lucas no prédio às 14:15.", tx + 14, ty + 148, 14, (Color){40, 52, 65, 255});
-        DrawGameText("- O prédio fica a 12 km de distância da manifestação.", tx + 14, ty + 172, 14, (Color){40, 52, 65, 255});
-        DrawGameText("- PORÉM, sozinho, o registro de ponto requer comprovação de", tx + 14, ty + 198, 14, (Color){165, 95, 12, 255});
-        DrawGameText("  que ele permaneceu dentro no momento exato do disparo (14:30).", tx + 14, ty + 220, 14, (Color){165, 95, 12, 255});
+        DrawEvidenceReport2008(&EVIDENCE_2008[2], contentBox, (int)(cardRec.x + cardRec.width + 35));
     }
     else if (doc == 3)
     {
@@ -6258,77 +6550,16 @@ void DrawDocumentViewer2008(const GameState *game)
         DrawRectangle((int)cctvBox.x + 125, (int)cctvBox.y + 142, 35, 70, (Color){35, 95, 55, 255});
         DrawGameText("ALVO: LUCAS SILVA", (int)cctvBox.x + 14, (int)(cctvBox.y + cctvBox.height - 28), 13, (Color){80, 245, 120, 255});
 
-        int tx = (int)(cctvBox.x + cctvBox.width + 30);
-        int ty = (int)(contentBox.y + 30);
-        DrawGameText("CIRCUITO FECHADO (CFTV): SALA DE SERVIDORES", tx, ty, 17, (Color){28, 72, 128, 255});
-        DrawLine(tx, ty + 24, tx + 420, ty + 24, (Color){145, 168, 196, 255});
-
-        DrawGameText("LOCAL DA GRAVAÇÃO: Subsolo da Empresa (Rack de Redes)", tx, ty + 42, 15, (Color){24, 32, 44, 255});
-        DrawGameText("TIMESTAMP EXATO DA CÂMERA: 14:30:12", tx, ty + 68, 15, (Color){25, 138, 62, 255});
-
-        Rectangle boxC = {(float)tx, (float)(ty + 105), 430, 160};
-        DrawRectangleRounded(boxC, 0.06f, 6, (Color){235, 248, 238, 255});
-        DrawRectangleRoundedLinesEx(boxC, 0.06f, 6, 1.5f, (Color){75, 168, 102, 255});
-        DrawGameText("IMPORTÂNCIA PARA A CONTESTAÇÃO:", tx + 14, ty + 120, 14, (Color){22, 122, 52, 255});
-        DrawGameText("- Imagem estática nítida de Lucas trabalhando nos servidores.", tx + 14, ty + 148, 14, (Color){40, 52, 65, 255});
-        DrawGameText("- O horário bate no EXATO MINUTO em que o drone afirma tê-lo visto.", tx + 14, ty + 172, 14, (Color){22, 128, 55, 255});
-        DrawGameText("- Quando combinada com o Registro de Entrada (#3), cria", tx + 14, ty + 198, 14, (Color){165, 95, 12, 255});
-        DrawGameText("  um ÁLIBI COMPLETO E IRREFUTÁVEL de falso positivo!", tx + 14, ty + 220, 14, (Color){22, 128, 55, 255});
+        DrawEvidenceReport2008(&EVIDENCE_2008[3], contentBox, (int)(cctvBox.x + cctvBox.width + 30));
     }
-    else if (doc == 4)
+    else if (doc == 4 || doc == 5)
     {
-        /* --- DOC 4: NOTAS DO DR. RAMOS (DESCOBERTA OPCIONAL 1) --- */
-        int tx = (int)(contentBox.x + 35);
-        int ty = (int)(contentBox.y + 25);
-        DrawGameText("CADERNO DE PESQUISAS DO DR. RAMOS // ANO 2004", tx, ty, 18, (Color){155, 92, 18, 255});
-        DrawLine(tx, ty + 26, tx + 710, ty + 26, (Color){195, 165, 115, 255});
-
-        Rectangle pBox = {(float)tx, (float)(ty + 42), 710, 250};
-        DrawRectangleRounded(pBox, 0.04f, 6, (Color){252, 248, 236, 255});
-        DrawRectangleRoundedLinesEx(pBox, 0.04f, 6, 1.8f, (Color){185, 148, 88, 255});
-
-        DrawGameText("\"O reconhecimento facial foi desenvolvido para resgatar seres humanos.\"", tx + 24, ty + 60, 16, (Color){155, 88, 14, 255});
-        DrawGameText("Criamos esta rede neural para encontrar crianças perdidas em multidões", tx + 24, ty + 95, 15, (Color){35, 45, 58, 255});
-        DrawGameText("e sobreviventes soterrados sob escombros de catástrofes naturais.", tx + 24, ty + 120, 15, (Color){35, 45, 58, 255});
-        DrawGameText("A visão computacional deve ser um farol de acolhimento e proteção da vida.", tx + 24, ty + 145, 15, (Color){35, 45, 58, 255});
-        DrawGameText("Jamais imaginei que a máquina seria transformada em cárcere e censura.", tx + 24, ty + 170, 15, (Color){175, 52, 38, 255});
-
-        DrawGameText("DIRETRIZ DE PROTEÇÃO ÉTICA LOCAL:", tx + 24, ty + 205, 14, (Color){28, 82, 142, 255});
-        DrawGameText("\"Para evitar que um governo tirânico use esta instalação para ataques,", tx + 24, ty + 225, 13, (Color){55, 65, 78, 255});
-        DrawGameText("o despacho automático pode ser desligado localmente, preservando todas as provas.\"", tx + 24, ty + 245, 13, (Color){24, 128, 58, 255});
-
-        DrawRectangleRounded((Rectangle){(float)tx, (float)(ty + 310), 710, 60}, 0.08f, 6, (Color){228, 246, 234, 255});
-        DrawRectangleRoundedLinesEx((Rectangle){(float)tx, (float)(ty + 310), 710, 60}, 0.08f, 6, 1.5f, (Color){45, 155, 78, 255});
-        DrawGameText("[REGISTRO HUMANITÁRIO ARQUIVADO NO DIÁRIO COM SUCESSO]", tx + 24, ty + 330, 15, (Color){22, 125, 52, 255});
-    }
-    else if (doc == 5)
-    {
-        /* --- DOC 5: MEMORANDO GOVERNAMENTAL (DESCOBERTA OPCIONAL 2) --- */
-        int tx = (int)(contentBox.x + 35);
-        int ty = (int)(contentBox.y + 25);
-        DrawGameText("MINISTÉRIO DA SEGURANÇA PÚBLICA // DIRETRIZ SEC-402 (2008)", tx, ty, 18, (Color){185, 38, 32, 255});
-        DrawLine(tx, ty + 26, tx + 710, ty + 26, (Color){215, 135, 130, 255});
-
-        Rectangle gBox = {(float)tx, (float)(ty + 42), 710, 250};
-        DrawRectangleRounded(gBox, 0.04f, 6, (Color){252, 242, 242, 255});
-        DrawRectangleRoundedLinesEx(gBox, 0.04f, 6, 1.8f, (Color){195, 85, 80, 255});
-
-        DrawGameText("ASSUNTO: Adaptação de Algoritmos Biométricos para Neutralização de Dissidentes", tx + 24, ty + 60, 15, (Color){175, 35, 30, 255});
-        DrawGameText("1. Fica ordenada a integração dos algoritmos do Dr. Ramos aos drones de ataque.", tx + 24, ty + 95, 15, (Color){35, 45, 58, 255});
-        DrawGameText("2. Qualquer indivíduo com similaridade superior a 75% em protestos será visado.", tx + 24, ty + 120, 15, (Color){35, 45, 58, 255});
-        DrawGameText("3. Prioriza-se velocidade de resposta sobre a certeza da identificação.", tx + 24, ty + 145, 15, (Color){185, 75, 22, 255});
-
-        DrawGameText("CLÁUSULA DE MANUTENÇÃO LOCAL:", tx + 24, ty + 185, 14, (Color){165, 95, 12, 255});
-        DrawGameText("\"O controle de despacho automático de drones da filial pode ser suspenso", tx + 24, ty + 205, 13, (Color){55, 65, 78, 255});
-        DrawGameText("no menu 'Configuração da Instalação' do computador para manutenção dos logs.\"", tx + 24, ty + 225, 13, (Color){28, 82, 142, 255});
-
-        DrawRectangleRounded((Rectangle){(float)tx, (float)(ty + 310), 710, 60}, 0.08f, 6, (Color){254, 245, 222, 255});
-        DrawRectangleRoundedLinesEx((Rectangle){(float)tx, (float)(ty + 310), 710, 60}, 0.08f, 6, 1.5f, (Color){205, 145, 35, 255});
-        DrawGameText("[DESVIO GOVERNAMENTAL CONFIRMADO: PISTA DE OVERRIDE LIBERADA]", tx + 24, ty + 330, 15, (Color){165, 95, 12, 255});
+        /* --- DOCS 4 e 5: NOTAS DO DR. RAMOS e MEMORANDO (descobertas opcionais, vetor LORE_2008) --- */
+        DrawLoreDocument2008(&LORE_2008[doc - EVIDENCE2008_COUNT], contentBox);
     }
 
     /* Botoes de acao 3D na base do modal */
-    if (doc >= 0 && doc <= 3)
+    if (doc >= 0 && doc < EVIDENCE2008_COUNT)
     {
         bool isSel = game->puzzle2008Selected[doc];
         Rectangle btnToggle = {panel.x + 26, panel.y + panel.height - 54, 340, 42};
@@ -6354,7 +6585,7 @@ void UpdateDocumentViewer2008(GameState *game)
     }
 
     int doc = game->activeDocument2008;
-    if (doc >= 0 && doc <= 3)
+    if (doc >= 0 && doc < EVIDENCE2008_COUNT)
     {
         Rectangle btnToggle = {panel.x + 40, panel.y + panel.height - 52, 340, 40};
         if (Clicked(btnToggle))
@@ -6363,19 +6594,19 @@ void UpdateDocumentViewer2008(GameState *game)
             {
                 game->puzzle2008Selected[doc] = false;
                 game->puzzle2008SelectionCount--;
-                SetMessage(game, "Evidência removida do painel de contestação.");
+                SetMessage(game, ROOM_2008_MESSAGES[MSG2008_EVIDENCE_REMOVED]);
             }
             else
             {
-                if (game->puzzle2008SelectionCount < 2)
+                if (game->puzzle2008SelectionCount < EVIDENCE2008_PICK)
                 {
                     game->puzzle2008Selected[doc] = true;
                     game->puzzle2008SelectionCount++;
-                    SetMessage(game, "Evidência marcada para contestação no computador!");
+                    SetMessage(game, ROOM_2008_MESSAGES[MSG2008_EVIDENCE_MARKED]);
                 }
                 else
                 {
-                    SetMessage(game, "Máximo de 2 evidências já selecionadas. Desmarque uma para trocar.");
+                    SetMessage(game, ROOM_2008_MESSAGES[MSG2008_EVIDENCE_LIMIT]);
                 }
             }
         }
@@ -7579,52 +7810,35 @@ void UpdateRoom2008(GameState *game)
     if (!game->hiddenFound[HIDDEN_2008] && Clicked(flipPhoneRec))
     {
         CollectHidden(game, HIDDEN_2008);
+        return;
     }
-    else if (Clicked(monitorRec))
+    if (Clicked(monitorRec))
     {
         game->screen = SCREEN_PUZZLE_2008;
+        return;
     }
-    else if (Clicked(doc0Rec))
+
+    /* Objetos da sala que abrem documentos: indice = posicao nos vetores (0..3 provas, 4..5 extras) */
+    const Rectangle docHotspots[EVIDENCE2008_COUNT + LORE2008_COUNT] = {
+        doc0Rec, flyerRec, doc2Rec, cctvMonitor, fatherBookRec, govMemoRec
+    };
+    for (int d = 0; d < EVIDENCE2008_COUNT + LORE2008_COUNT; d++)
     {
-        game->doc2008FaceExamined = true;
-        game->activeDocument2008 = 0;
-    }
-    else if (Clicked(flyerRec))
-    {
-        game->doc2008FlyerExamined = true;
-        game->activeDocument2008 = 1;
-    }
-    else if (Clicked(doc2Rec))
-    {
-        game->doc2008EntryExamined = true;
-        game->activeDocument2008 = 2;
-    }
-    else if (Clicked(cctvMonitor))
-    {
-        game->doc2008CameraExamined = true;
-        game->activeDocument2008 = 3;
-    }
-    else if (Clicked(fatherBookRec))
-    {
-        game->doc2008FatherOriginExamined = true;
-        game->activeDocument2008 = 4;
-        if (game->doc2008FatherOriginExamined && game->doc2008GovContractExamined && !game->room2008OptionalUnlocked)
+        if (Clicked(docHotspots[d]))
         {
-            game->room2008OptionalUnlocked = true;
-            SetMessage(game, "Pista correlacionada: Acesso de Administrador liberado no computador!");
+            MarkDocument2008Examined(game, d);
+            game->activeDocument2008 = d;
+            /* Ler os dois documentos extras libera a aba opcional do computador */
+            if (d >= EVIDENCE2008_COUNT && game->doc2008FatherOriginExamined && game->doc2008GovContractExamined && !game->room2008OptionalUnlocked)
+            {
+                game->room2008OptionalUnlocked = true;
+                SetMessage(game, ROOM_2008_MESSAGES[MSG2008_OPTIONAL_UNLOCKED]);
+            }
+            return;
         }
     }
-    else if (Clicked(govMemoRec))
-    {
-        game->doc2008GovContractExamined = true;
-        game->activeDocument2008 = 5;
-        if (game->doc2008FatherOriginExamined && game->doc2008GovContractExamined && !game->room2008OptionalUnlocked)
-        {
-            game->room2008OptionalUnlocked = true;
-            SetMessage(game, "Pista correlacionada: Acesso de Administrador liberado no computador!");
-        }
-    }
-    else if (Clicked(btnVoltar1990))
+
+    if (Clicked(btnVoltar1990))
     {
         game->journalYearTab = 0;
         game->screen = SCREEN_ROOM_2;
@@ -7634,7 +7848,7 @@ void UpdateRoom2008(GameState *game)
         game->journalYearTab = 2;
         game->journalPage = 0;
         game->screen = SCREEN_ROOM_2026;
-        SetMessage(game, "Laboratório de Síntese A.R.1.3.L. // ANO 2026.");
+        SetMessage(game, ROOM_2008_MESSAGES[MSG2008_GO_2026]);
     }
 }
 
@@ -7838,26 +8052,15 @@ void DrawPuzzle2008(const GameState *game)
         /* ========================================================= */
         /* 5. GRADE 2x2 DE PASTAS/CARDS DE EVIDENCIAS CLAROS         */
         /* ========================================================= */
-        const char *cardTitles[4] = {
-            "1. COMPARAÇÃO FACIAL (DRONE)",
-            "2. PANFLETO DA REVOLTA",
-            "3. REGISTRO DA CATRACA",
-            "4. CÂMERA INTERNA CFTV"
-        };
-        const char *cardSources[4] = {
-            "FONTE: DRONE ALPHA-4",
-            "FONTE: PRAÇA CENTRAL",
-            "FONTE: PORTARIA DA SEDE",
-            "FONTE: SUBSOLO (SERVIDORES)"
-        };
-        bool docExamined[4] = {
+        /* Titulos e fontes dos cards vem do vetor EVIDENCE_2008 */
+        bool docExamined[EVIDENCE2008_COUNT] = {
             game->doc2008FaceExamined,
             game->doc2008FlyerExamined,
             game->doc2008EntryExamined,
             game->doc2008CameraExamined
         };
 
-        for (int c = 0; c < 4; c++)
+        for (int c = 0; c < EVIDENCE2008_COUNT; c++)
         {
             int col = c % 2;
             int row = c / 2;
@@ -7885,7 +8088,7 @@ void DrawPuzzle2008(const GameState *game)
 
             /* Clipe/marcador no cabecalho + Titulo em branco nitido */
             DrawRectangleRounded((Rectangle){cRec.x + 14, cRec.y + 9, 8, 18}, 0.4f, 4, isSel ? (Color){140, 255, 175, 255} : GOLD_COLOR);
-            DrawGameText(cardTitles[c], (int)cRec.x + 30, (int)cRec.y + 9, 16, RAYWHITE);
+            DrawGameText(EVIDENCE_2008[c].cardTitle, (int)cRec.x + 30, (int)cRec.y + 9, 16, RAYWHITE);
 
             /* Moldura da miniatura visual do documento (abaixo do cabecalho) */
             Rectangle thumb = {cRec.x + 14, cRec.y + 42, 114, 96};
@@ -7960,7 +8163,7 @@ void DrawPuzzle2008(const GameState *game)
             DrawRectangleRounded(srcTag, 0.25f, 4, (Color){226, 233, 244, 255});
             DrawRectangleRoundedLinesEx(srcTag, 0.25f, 4, 1.2f, (Color){148, 164, 186, 255});
             DrawCircle((int)srcTag.x + 12, (int)srcTag.y + 15, 3.5f, (Color){42, 98, 165, 255});
-            DrawGameText(cardSources[c], (int)srcTag.x + 22, (int)srcTag.y + 8, 13, (Color){32, 44, 62, 255});
+            DrawGameText(EVIDENCE_2008[c].cardSource, (int)srcTag.x + 22, (int)srcTag.y + 8, 13, (Color){32, 44, 62, 255});
 
             Rectangle stTag = {(float)(rx + 242), cRec.y + 46, 150, 30};
             if (isSel)
@@ -8007,12 +8210,6 @@ void DrawPuzzle2008(const GameState *game)
             if (game->puzzle2008Selected[i]) selIndices[found++] = i;
         }
 
-        const char *shortNames[4] = {
-            "DOC 1: DRONE (78%)",
-            "DOC 2: PANFLETO",
-            "DOC 3: CATRACA (14:15)",
-            "DOC 4: CFTV (14:30)"
-        };
 
         for (int s = 0; s < 2; s++)
         {
@@ -8023,7 +8220,7 @@ void DrawPuzzle2008(const GameState *game)
                 DrawRectangleRounded(slotRec, 0.18f, 6, (Color){222, 248, 230, 255});
                 DrawRectangleRounded((Rectangle){slotRec.x + 2, slotRec.y + 2, 8, slotRec.height - 4}, 0.3f, 4, (Color){36, 158, 82, 255});
                 DrawRectangleRoundedLinesEx(slotRec, 0.18f, 6, 2.0f, (Color){36, 158, 82, 255});
-                DrawGameText(TextFormat("PROVA %d: %s", s + 1, shortNames[docIdx]), (int)slotRec.x + 18, (int)slotRec.y + 15, 15, (Color){18, 112, 48, 255});
+                DrawGameText(TextFormat("PROVA %d: %s", s + 1, EVIDENCE_2008[docIdx].shortName), (int)slotRec.x + 18, (int)slotRec.y + 15, 15, (Color){18, 112, 48, 255});
             }
             else
             {
@@ -8158,7 +8355,7 @@ void UpdatePuzzle2008(GameState *game)
     if (game->terminal2008ActiveTab == 0)
     {
         /* Botoes dos 4 cards */
-        for (int c = 0; c < 4; c++)
+        for (int c = 0; c < EVIDENCE2008_COUNT; c++)
         {
             int col = c % 2;
             int row = c / 2;
@@ -8171,10 +8368,7 @@ void UpdatePuzzle2008(GameState *game)
 
             if (Clicked(btnExam) || Clicked(thumb))
             {
-                if (c == 0) game->doc2008FaceExamined = true;
-                if (c == 1) game->doc2008FlyerExamined = true;
-                if (c == 2) game->doc2008EntryExamined = true;
-                if (c == 3) game->doc2008CameraExamined = true;
+                MarkDocument2008Examined(game, c);
                 game->activeDocument2008 = c;
                 return;
             }
@@ -8188,14 +8382,14 @@ void UpdatePuzzle2008(GameState *game)
                 }
                 else
                 {
-                    if (game->puzzle2008SelectionCount < 2)
+                    if (game->puzzle2008SelectionCount < EVIDENCE2008_PICK)
                     {
                         game->puzzle2008Selected[c] = true;
                         game->puzzle2008SelectionCount++;
                     }
                     else
                     {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "Máximo de 2 evidências atingido. Remova uma para trocar.");
+                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "%s", ROOM_2008_MESSAGES[MSG2008_EVIDENCE_LIMIT_TERMINAL]);
                     }
                 }
             }
@@ -8226,11 +8420,12 @@ void UpdatePuzzle2008(GameState *game)
         {
             if ((Clicked(btnContest) || IsKeyPressed(KEY_ENTER)) && game->puzzle2008SelectionCount == 2)
             {
-                /* A combinacao correta e Doc 2 (Registro de Entrada) + Doc 3 (Camera CFTV) */
-                if (game->puzzle2008Selected[2] && game->puzzle2008Selected[3])
+                /* O gabarito fica no vetor EVIDENCE_PAIRS_2008 (par correto: catraca + CFTV) */
+                const EvidencePair2008Def *pair = FindSelectedPair2008(game);
+                if (pair != NULL && pair->correct)
                 {
                     game->puzzle2008Contested = true;
-                    snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "FALSO POSITIVO COMPROVADO! A catraca e o CFTV provam presença na empresa às 14:30.");
+                    snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "%s", pair->feedback);
                 }
                 else
                 {
@@ -8242,26 +8437,8 @@ void UpdatePuzzle2008(GameState *game)
                         return;
                     }
 
-                    if (game->puzzle2008Selected[0] && game->puzzle2008Selected[1])
-                    {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "(-1 VIDA) A foto borrada e o panfleto citam o alvo, mas não provam onde ele estava às 14:30.");
-                    }
-                    else if (game->puzzle2008Selected[0] && game->puzzle2008Selected[2])
-                    {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "(-1 VIDA) O registro de ponto indica entrada, mas falta prova visual de permanência às 14:30.");
-                    }
-                    else if (game->puzzle2008Selected[0] && game->puzzle2008Selected[3])
-                    {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "(-1 VIDA) A câmera interna mostra presença, mas precisa do registro formal de entrada.");
-                    }
-                    else if (game->puzzle2008Selected[1] && (game->puzzle2008Selected[2] || game->puzzle2008Selected[3]))
-                    {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "(-1 VIDA) O panfleto indica ativismo matutino (10h-13h), mas não comprova o álibi às 14:30.");
-                    }
-                    else
-                    {
-                        snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "(-1 VIDA) Evidências insuficientes para comprovar o falso positivo. Tente outra combinação.");
-                    }
+                    snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "%s",
+                             (pair != NULL) ? pair->feedback : EVIDENCE2008_FALLBACK_FEEDBACK);
                 }
             }
         }
@@ -8274,7 +8451,7 @@ void UpdatePuzzle2008(GameState *game)
                 if (Clicked(btnSusp) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE))
                 {
                     game->puzzle2008OrderSuspended = true;
-                    snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "ORDEM SUSPENSA! Drones cancelados. O CD de Memória foi ejetado pelo drive.");
+                    snprintf(game->puzzle2008Feedback, sizeof(game->puzzle2008Feedback), "%s", ROOM_2008_MESSAGES[MSG2008_ORDER_SUSPENDED]);
                 }
             }
             else
@@ -8297,7 +8474,7 @@ void UpdatePuzzle2008(GameState *game)
             if (Clicked(btnDisable))
             {
                 game->room2008OptionalCompleted = true;
-                SetMessage(game, "Envio automático da filial desativado. Registros forenses preservados!");
+                SetMessage(game, ROOM_2008_MESSAGES[MSG2008_OPTIONAL_DONE]);
             }
         }
     }
@@ -8308,8 +8485,9 @@ void DrawResult2008(const GameState *game)
     DrawBackground();
 
     /* Titulo da Recompensa (Canto Superior Esquerdo) */
+    const RoomRewardTextDef *reward = &ROOM_REWARD_TEXTS[REWARD_TEXT_2008];
     DrawGameText("RECOMPENSA OBTIDA:", 90, 68, 20, CYAN_COLOR);
-    DrawGameText("CD DE MEMÓRIA // 2008", 90, 108, 44, RAYWHITE);
+    DrawGameText(reward->itemTitle, 90, 108, 44, RAYWHITE);
 
     /* Cronometro, Vidas e Operador (Canto Direito Superior) */
     DrawRewardHudHeader(game);
@@ -8323,16 +8501,17 @@ void DrawResult2008(const GameState *game)
     DrawRectangleRoundedLinesEx(winBox, 0.04f, 8, 2.0f, Fade(PANEL_LIGHT, 0.9f));
 
     /* Titulo Especial */
-    DrawGameText("SALA DE 2008 CONCLUÍDA", 540, 208, 22, GOLD_COLOR);
+    DrawGameText(reward->doneTitle, 540, 208, 22, GOLD_COLOR);
 
     /* Recompensa Especial */
-    DrawGameText("RECOMPENSA OBTIDA: CD DE MEMÓRIA", 540, 244, 19, CYAN_COLOR);
+    DrawGameText(reward->rewardLine, 540, 244, 19, CYAN_COLOR);
 
-    /* Texto Narrativo Padronizado (Cor unificada REWARD_BODY_COLOR) */
-    DrawGameText("Ao demonstrar o falso positivo através do crachá e do", 540, 284, 17, REWARD_BODY_COLOR);
-    DrawGameText("circuito interno, Elira impediu o drone e salvou Lucas Silva.", 540, 308, 17, REWARD_BODY_COLOR);
-    DrawGameText("O algoritmo concebido por seu pai para salvar vidas havia", 540, 338, 17, REWARD_BODY_COLOR);
-    DrawGameText("sido pervertido para perseguir líderes populares e ativistas.", 540, 362, 17, REWARD_BODY_COLOR);
+    /* Texto Narrativo (vetor ROOM_REWARD_TEXTS) */
+    const int narrativeY2008[4] = {284, 308, 338, 362};
+    for (int i = 0; i < 4; i++)
+    {
+        DrawGameText(reward->narrative[i], 540, narrativeY2008[i], 17, REWARD_BODY_COLOR);
+    }
 
     /* Destaque Especial */
     if (game->room2008OptionalCompleted)
@@ -8350,13 +8529,13 @@ void DrawResult2008(const GameState *game)
     }
 
     /* Frase Especial de Proxima Fronteira */
-    DrawGameText("-> Próxima Fronteira Temporal: FASE 3 // ANO 2026!", 540, 452, 19, CYAN_COLOR);
+    DrawGameText(reward->nextFrontier, 540, 452, 19, CYAN_COLOR);
 
     /* Botoes Centralizados */
     Rectangle btnNext, btnRestart, btnMenu;
     GetRewardScreenButtons(&btnNext, &btnRestart, &btnMenu);
     DrawButton(btnNext, "AVANÇAR PRÓXIMA FASE >> [ENTER]", GOLD_COLOR);
-    DrawButton(btnRestart, "REINICIAR 2008", CYAN_COLOR);
+    DrawButton(btnRestart, reward->restartLabel, CYAN_COLOR);
     DrawButton(btnMenu, "MENU INICIAL", PANEL_LIGHT);
 }
 
