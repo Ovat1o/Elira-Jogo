@@ -1275,6 +1275,182 @@ void InitMemory1990(GameState *game)
     StartMemory1990Round(game, 1);
 }
 
+/* ========================================================================= */
+/* DADOS DAS MISSOES 1990 E 2008 (Unidade 2)                                 */
+/* Textos, gabaritos e mensagens ficam em vetores de structs; as funcoes de  */
+/* desenho e de atualizacao apenas percorrem esses vetores.                  */
+/* ========================================================================= */
+
+/* Textos da tela de recompensa de uma sala concluida */
+typedef struct RoomRewardTextDef
+{
+    const char *itemTitle;      /* titulo grande: "DISQUETE // 1990" */
+    const char *doneTitle;      /* "SALA DE 1990 CONCLUÍDA" */
+    const char *rewardLine;     /* "RECOMPENSA OBTIDA: DISQUETE" */
+    const char *narrative[4];   /* 4 linhas de narrativa */
+    const char *nextFrontier;   /* chamada para a proxima sala */
+    const char *restartLabel;   /* rotulo do botao de reiniciar */
+} RoomRewardTextDef;
+
+/* Indices do vetor ROOM_REWARD_TEXTS */
+enum { REWARD_TEXT_1990 = 0, REWARD_TEXT_2008, REWARD_TEXT_COUNT };
+
+static const RoomRewardTextDef ROOM_REWARD_TEXTS[REWARD_TEXT_COUNT] = {
+    {
+        "DISQUETE // 1990",
+        "SALA DE 1990 CONCLUÍDA",
+        "RECOMPENSA OBTIDA: DISQUETE",
+        {
+            "Elira restaurou a organização do sistema",
+            "e recuperou o registro inicial do projeto.",
+            "A IA não nasceu corrompida: o projeto visava uma mente",
+            "livre e cooperativa. Mas algo aconteceu décadas depois..."
+        },
+        "-> Próxima Fronteira Temporal: FASE 2 // ANO 2008!",
+        "REINICIAR 1990"
+    },
+    {
+        "CD DE MEMÓRIA // 2008",
+        "SALA DE 2008 CONCLUÍDA",
+        "RECOMPENSA OBTIDA: CD DE MEMÓRIA",
+        {
+            "Ao demonstrar o falso positivo através do crachá e do",
+            "circuito interno, Elira impediu o drone e salvou Lucas Silva.",
+            "O algoritmo concebido por seu pai para salvar vidas havia",
+            "sido pervertido para perseguir líderes populares e ativistas."
+        },
+        "-> Próxima Fronteira Temporal: FASE 3 // ANO 2026!",
+        "REINICIAR 2008"
+    }
+};
+
+/* --- SALA 1990: PUZZLE DE ARQUIVOS E PASTAS --- */
+
+#define FILES1990_COUNT 4
+
+/* Um arquivo de dados e a pasta onde ele deve ser guardado (gabarito) */
+typedef struct File1990Def
+{
+    const char *fileName;    /* card da coluna esquerda */
+    const char *folderName;  /* pasta correta na coluna direita */
+} File1990Def;
+
+/* Gabarito: o arquivo i pertence a pasta FILES_1990[i].folderName */
+static const File1990Def FILES_1990[FILES1990_COUNT] = {
+    {"PARAM_NEURAL.DAT",   "PASTA: PARÂMETROS"},
+    {"CORE_SISTEMA.SYS",   "PASTA: SISTEMA"},
+    {"BASE_DADOS.BIN",     "PASTA: BANCO DADOS"},
+    {"INDICE_MEMORIA.LOG", "PASTA: REGISTROS"}
+};
+
+/* Ordem embaralhada das pastas na coluna direita (indice do arquivo de cada pasta) */
+static const int FOLDER_ORDER_1990[FILES1990_COUNT] = {1, 0, 3, 2};
+
+/* Mensagem curta no painel do puzzle + mensagem no HUD da sala */
+typedef struct FeedbackTextDef
+{
+    const char *panel;
+    const char *hud;
+} FeedbackTextDef;
+
+enum { FEEDBACK1990_RIGHT = 0, FEEDBACK1990_WRONG, FEEDBACK1990_DONE, FEEDBACK1990_COUNT };
+
+static const FeedbackTextDef PUZZLE1990_FEEDBACK[FEEDBACK1990_COUNT] = {
+    {"Arquivo armazenado com sucesso no diretório correto!", "Arquivo armazenado com sucesso no diretório!"},
+    {"Diretório incorreto! Este arquivo não pertence a esta pasta.", "Destino incompatível! Escolha a pasta correta para o arquivo."},
+    {"", "Indexação completa! A porta foi destrancada."}
+};
+
+/* --- SALA 1990: ESTADOS DO TERMINAL DE DADOS (tela CRT, dica e rodape) --- */
+
+typedef struct Terminal1990StatusDef
+{
+    const char *header;   /* primeira linha da tela CRT */
+    const char *lines[2]; /* explicacao */
+    const char *action;   /* chamada piscante / status final */
+    int actionX;          /* posicao x da chamada (centraliza no CRT) */
+    const char *hotspot;  /* dica ao passar o mouse no terminal */
+    const char *footer;   /* objetivo no rodape do HUD */
+} Terminal1990StatusDef;
+
+enum { TERM1990_LOCKED = 0, TERM1990_INDEXING, TERM1990_SYNCED, TERM1990_COUNT };
+
+static const Terminal1990StatusDef TERMINAL_1990_STATUS[TERM1990_COUNT] = {
+    {
+        "[!] ACESSO PROTEGIDO",
+        {"Autenticação de memória", "exigida na inicialização."},
+        "> CLIQUE PARA DESBLOQUEAR <", 844,
+        "Acessar terminal [DESBLOQUEAR ACESSO]",
+        "Desbloqueie o terminal de pesquisa e organize os arquivos do sistema."
+    },
+    {
+        "[!] INDEXAÇÃO PENDENTE",
+        {"Arraste os arquivos para", "as pastas correspondentes."},
+        "> CLIQUE PARA ORGANIZAR <", 848,
+        "Acessar sistema de arquivos [PUZZLE]",
+        "Organize os arquivos por cor no terminal para destravar a porta."
+    },
+    {
+        "[OK] DADOS SINCRONIZADOS",
+        {"Todos os 4 arquivos", "conectados às pastas!"},
+        "> TRAVA DA PORTA ABERTA <", 852,
+        "Terminal (Indexação 100% OK)",
+        "Organize os arquivos por cor no terminal para destravar a porta."
+    }
+};
+
+/* Mensagens ao clicar nos objetos da sala 1990 */
+enum { MSG1990_TERMINAL_SYNCED = 0, MSG1990_CABINET, MSG1990_DOOR_LOCKED, MSG1990_COUNT };
+
+static const char *const ROOM_1990_MESSAGES[MSG1990_COUNT] = {
+    "Terminal sincronizado: todos os arquivos estão conectados!",
+    "Armários de fichas: documentação dos primeiros modelos de teste de 1990.",
+    "Porta trancada! Acesse o terminal e sincronize os arquivos pelas cores."
+};
+
+/* Estado atual do terminal de 1990 (indice de TERMINAL_1990_STATUS) */
+static int Terminal1990State(const GameState *game)
+{
+    if (game->puzzleFilesCompleted) return TERM1990_SYNCED;
+    if (!game->memory1990Completed) return TERM1990_LOCKED;
+    return TERM1990_INDEXING;
+}
+
+/* --- SALA 1990: MINIGAME DE MEMORIA (um registro por memoryState 0..4) --- */
+
+typedef struct MemoryStatus1990Def
+{
+    const char *title;      /* pode conter %d (etapa atual) */
+    int titleSize;
+    Color titleColor;
+    bool titlePulses;       /* pisca durante a demonstracao */
+    const char *detail;     /* pode conter %d / %d (cliques / etapa) */
+    int detailSize;
+    Color detailColor;
+    const char *gridStatus; /* status no painel da grade 3x3 */
+    Color gridStatusColor;
+} MemoryStatus1990Def;
+
+#define MEMORY1990_STATE_COUNT 5
+
+static const MemoryStatus1990Def MEMORY_1990_STATUS[MEMORY1990_STATE_COUNT] = {
+    {"DEMONSTRANDO SEQUÊNCIA...", 16, {242, 186, 73, 255}, true,
+     "Observe os pontos acesos no visor.", 14, {200, 200, 200, 255},
+     "STATUS: BLOQUEADO DURANTE DEMONSTRAÇÃO", {242, 186, 73, 255}},
+    {"AGUARDANDO REPETIÇÃO DO JOGADOR", 16, {73, 220, 225, 255}, false,
+     "Clique na grade à direita (%d / %d).", 14, {245, 245, 245, 255},
+     "STATUS: ENTRADA LIBERADA — SUA VEZ!", {60, 235, 110, 255}},
+    {"ETAPA %d/5 VALIDADA", 18, {60, 235, 110, 255}, false,
+     "Sincronizando próxima camada de memória...", 14, {245, 245, 245, 255},
+     "STATUS: PROCESSANDO VERIFICAÇÃO...", {200, 200, 200, 255}},
+    {"ERRO DE SEQUÊNCIA", 18, {231, 76, 94, 255}, false,
+     "REINICIANDO VERIFICAÇÃO...", 15, {242, 186, 73, 255},
+     "STATUS: PROCESSANDO VERIFICAÇÃO...", {200, 200, 200, 255}},
+    {"ACESSO AUTORIZADO", 19, {60, 235, 110, 255}, false,
+     "Carregando sistema de arquivos...", 15, {245, 245, 245, 255},
+     "STATUS: PROCESSANDO VERIFICAÇÃO...", {200, 200, 200, 255}}
+};
+
 void InitRoom2Puzzle(GameState *game)
 {
     game->memory1990Completed = false;
@@ -1287,15 +1463,12 @@ void InitRoom2Puzzle(GameState *game)
     game->puzzleFilesFeedbackTimer = 0.0f;
     game->puzzleFilesFeedbackIsError = false;
     game->puzzleFilesFeedback[0] = '\0';
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < FILES1990_COUNT; i++)
     {
         game->fileConnections[i] = -1;
+        /* Ordem embaralhada das pastas no lado direito (vem do vetor FOLDER_ORDER_1990) */
+        game->rightFolderColors[i] = FOLDER_ORDER_1990[i];
     }
-    /* Ordem embaralhada das pastas no lado direito: Vermelho(1), Amarelo(0), Rosa(3), Azul(2) */
-    game->rightFolderColors[0] = 1;
-    game->rightFolderColors[1] = 0;
-    game->rightFolderColors[2] = 3;
-    game->rightFolderColors[3] = 2;
 }
 
 void InitRoom2008(GameState *game)
@@ -4878,29 +5051,16 @@ void DrawRoom2(const GameState *game)
     DrawRectangleRoundedLinesEx(screenRec, 0.06f, 6, 2, crtText);
     DrawGameText("TERMINAL DE DADOS // 1990", 850, 278, 14, crtText);
     DrawLine(845, 298, 1075, 298, Fade(crtText, 0.5f));
-    if (game->puzzleFilesCompleted)
-    {
-        DrawGameText("[OK] DADOS SINCRONIZADOS", 852, 316, 14, crtText);
-        DrawGameText("Todos os 4 arquivos", 852, 340, 13, RAYWHITE);
-        DrawGameText("conectados às pastas!", 852, 362, 13, RAYWHITE);
-        DrawGameText("> TRAVA DA PORTA ABERTA <", 852, 392, 13, (Color){100, 245, 150, 255});
-    }
-    else if (!game->memory1990Completed)
-    {
-        DrawGameText("[!] ACESSO PROTEGIDO", 852, 316, 14, GOLD_COLOR);
-        DrawGameText("Autenticação de memória", 852, 340, 13, RAYWHITE);
-        DrawGameText("exigida na inicialização.", 852, 362, 13, RAYWHITE);
-        float pBlink = 0.5f + 0.5f * sinf(time * 5.0f);
-        DrawGameText("> CLIQUE PARA DESBLOQUEAR <", 844, 392, 13, Fade(CYAN_COLOR, pBlink));
-    }
-    else
-    {
-        DrawGameText("[!] INDEXAÇÃO PENDENTE", 852, 316, 14, GOLD_COLOR);
-        DrawGameText("Arraste os arquivos para", 852, 340, 13, RAYWHITE);
-        DrawGameText("as pastas correspondentes.", 852, 362, 13, RAYWHITE);
-        float pBlink = 0.5f + 0.5f * sinf(time * 5.0f);
-        DrawGameText("> CLIQUE PARA ORGANIZAR <", 848, 392, 13, Fade(CYAN_COLOR, pBlink));
-    }
+    /* Textos do CRT vem do vetor TERMINAL_1990_STATUS */
+    int termState = Terminal1990State(game);
+    const Terminal1990StatusDef *term = &TERMINAL_1990_STATUS[termState];
+    bool termSynced = (termState == TERM1990_SYNCED);
+    float pBlink = 0.5f + 0.5f * sinf(time * 5.0f);
+    DrawGameText(term->header, 852, 316, 14, termSynced ? crtText : GOLD_COLOR);
+    DrawGameText(term->lines[0], 852, 340, 13, RAYWHITE);
+    DrawGameText(term->lines[1], 852, 362, 13, RAYWHITE);
+    DrawGameText(term->action, term->actionX, 392, 13,
+                 termSynced ? (Color){100, 245, 150, 255} : Fade(CYAN_COLOR, pBlink));
     /* reflexo curvo do vidro (sem cobrir texto) */
     DrawTriangle((Vector2){834, 269}, (Vector2){834, 300}, (Vector2){880, 269}, Fade(WHITE, 0.06f));
     DrawCircleGradientCompat(960, 345, 150, Fade(crtText, 0.05f), Fade(crtText, 0.0f));
@@ -4942,7 +5102,7 @@ void DrawRoom2(const GameState *game)
     if (game->year2008Unlocked) DrawButton(btnVoltar, "SALA 2 (2008) >", (Color){45, 115, 75, 255});
 
     DrawHotspot(armarios, "Examinar arquivos de fichas");
-    DrawHotspot(terminal, game->puzzleFilesCompleted ? "Terminal (Indexação 100% OK)" : (!game->memory1990Completed ? "Acessar terminal [DESBLOQUEAR ACESSO]" : "Acessar sistema de arquivos [PUZZLE]"));
+    DrawHotspot(terminal, term->hotspot);
     DrawHotspot(porta, game->puzzleFilesCompleted ? "Acessar porta de saída [ENTRAR]" : "Porta trancada (requer indexação)");
     if (game->year2008Unlocked) DrawHotspot(btnVoltar, "Avançar para o escritório de 2008");
 }
@@ -4959,9 +5119,7 @@ void DrawHudRoom2(const GameState *game)
 
     /* Rodapé */
     DrawRectangle(0, 650, SCREEN_WIDTH, 70, Fade(VOID_COLOR, 0.96f));
-    DrawGameText(game->memory1990Completed
-                 ? "Organize os arquivos por cor no terminal para destravar a porta."
-                 : "Desbloqueie o terminal de pesquisa e organize os arquivos do sistema.",
+    DrawGameText(TERMINAL_1990_STATUS[Terminal1990State(game)].footer,
                  28, 675, 16, (Color){165, 180, 195, 255});
 
     /* Botão de Áudio */
@@ -5016,7 +5174,7 @@ void UpdateRoom2(GameState *game)
         }
         else
         {
-            SetMessage(game, "Terminal sincronizado: todos os arquivos estão conectados!");
+            SetMessage(game, ROOM_1990_MESSAGES[MSG1990_TERMINAL_SYNCED]);
         }
     }
     else if (Clicked(armarios))
@@ -5024,7 +5182,7 @@ void UpdateRoom2(GameState *game)
         game->room2CabinetInspected = true;
         game->journalYearTab = 0;
         game->journalPage = 1;
-        SetMessage(game, "Armários de fichas: documentação dos primeiros modelos de teste de 1990.");
+        SetMessage(game, ROOM_1990_MESSAGES[MSG1990_CABINET]);
     }
     else if (Clicked(porta))
     {
@@ -5035,7 +5193,7 @@ void UpdateRoom2(GameState *game)
         else
         {
             game->room2DoorInspected = true;
-            SetMessage(game, "Porta trancada! Acesse o terminal e sincronize os arquivos pelas cores.");
+            SetMessage(game, ROOM_1990_MESSAGES[MSG1990_DOOR_LOCKED]);
         }
     }
     else if (game->year2008Unlocked && Clicked(btnVoltar))
@@ -5180,32 +5338,19 @@ void DrawMemory1990(const GameState *game)
     DrawRectangleRounded(statusBox, 0.10f, 6, (Color){10, 18, 16, 255});
     DrawRectangleRoundedLinesEx(statusBox, 0.10f, 6, 1.5f, monBorder);
 
-    if (game->memoryState == 0)
+    /* Mensagens de cada estado vem do vetor MEMORY_1990_STATUS */
+    const MemoryStatus1990Def *memStatus = NULL;
+    if (game->memoryState >= 0 && game->memoryState < MEMORY1990_STATE_COUNT)
     {
-        float pulse = 0.55f + 0.45f * sinf(time * 6.0f);
-        DrawGameText("DEMONSTRANDO SEQUÊNCIA...", (int)statusBox.x + 18, (int)statusBox.y + 16, 16, Fade(GOLD_COLOR, pulse));
-        DrawGameText("Observe os pontos acesos no visor.", (int)statusBox.x + 18, (int)statusBox.y + 44, 14, LIGHTGRAY);
+        memStatus = &MEMORY_1990_STATUS[game->memoryState];
     }
-    else if (game->memoryState == 1)
+    if (memStatus != NULL)
     {
-        DrawGameText("AGUARDANDO REPETIÇÃO DO JOGADOR", (int)statusBox.x + 18, (int)statusBox.y + 16, 16, CYAN_COLOR);
-        DrawGameText(TextFormat("Clique na grade à direita (%d / %d).", game->memoryInputIndex, game->memoryRound),
-                     (int)statusBox.x + 18, (int)statusBox.y + 44, 14, RAYWHITE);
-    }
-    else if (game->memoryState == 2)
-    {
-        DrawGameText(TextFormat("ETAPA %d/5 VALIDADA", game->memoryRound), (int)statusBox.x + 18, (int)statusBox.y + 16, 18, (Color){60, 235, 110, 255});
-        DrawGameText("Sincronizando próxima camada de memória...", (int)statusBox.x + 18, (int)statusBox.y + 44, 14, RAYWHITE);
-    }
-    else if (game->memoryState == 3)
-    {
-        DrawGameText("ERRO DE SEQUÊNCIA", (int)statusBox.x + 18, (int)statusBox.y + 16, 18, RED_COLOR);
-        DrawGameText("REINICIANDO VERIFICAÇÃO...", (int)statusBox.x + 18, (int)statusBox.y + 44, 15, GOLD_COLOR);
-    }
-    else if (game->memoryState == 4)
-    {
-        DrawGameText("ACESSO AUTORIZADO", (int)statusBox.x + 18, (int)statusBox.y + 16, 19, (Color){60, 235, 110, 255});
-        DrawGameText("Carregando sistema de arquivos...", (int)statusBox.x + 18, (int)statusBox.y + 44, 15, RAYWHITE);
+        float pulse = memStatus->titlePulses ? 0.55f + 0.45f * sinf(time * 6.0f) : 1.0f;
+        DrawGameText(TextFormat(memStatus->title, game->memoryRound),
+                     (int)statusBox.x + 18, (int)statusBox.y + 16, memStatus->titleSize, Fade(memStatus->titleColor, pulse));
+        DrawGameText(TextFormat(memStatus->detail, game->memoryInputIndex, game->memoryRound),
+                     (int)statusBox.x + 18, (int)statusBox.y + 44, memStatus->detailSize, memStatus->detailColor);
     }
 
     /* ===================================================================== */
@@ -5217,17 +5362,9 @@ void DrawMemory1990(const GameState *game)
                                 (game->memoryState == 1) ? CYAN_COLOR : (Color){55, 72, 88, 255});
 
     DrawGameText("MATRIZ DE ENTRADA // GRADE 3x3", (int)rightPanel.x + 24, (int)rightPanel.y + 18, 17, RAYWHITE);
-    if (game->memoryState == 1)
+    if (memStatus != NULL)
     {
-        DrawGameText("STATUS: ENTRADA LIBERADA — SUA VEZ!", (int)rightPanel.x + 24, (int)rightPanel.y + 44, 14, (Color){60, 235, 110, 255});
-    }
-    else if (game->memoryState == 0)
-    {
-        DrawGameText("STATUS: BLOQUEADO DURANTE DEMONSTRAÇÃO", (int)rightPanel.x + 24, (int)rightPanel.y + 44, 14, GOLD_COLOR);
-    }
-    else
-    {
-        DrawGameText("STATUS: PROCESSANDO VERIFICAÇÃO...", (int)rightPanel.x + 24, (int)rightPanel.y + 44, 14, LIGHTGRAY);
+        DrawGameText(memStatus->gridStatus, (int)rightPanel.x + 24, (int)rightPanel.y + 44, 14, memStatus->gridStatusColor);
     }
 
     /* Indicadores de progresso no topo da grade direita */
@@ -5541,15 +5678,8 @@ void DrawPuzzleFiles(const GameState *game)
     /* Posições verticais dos 4 slots */
     int ySlots[4] = { 135, 248, 361, 474 };
 
-    /* --- LADO ESQUERDO: 4 ARQUIVOS COM SPRITES DE DOCUMENTO DIGITAL --- */
-    const char *fileNames[4] = {
-        "PARAM_NEURAL.DAT",
-        "CORE_SISTEMA.SYS",
-        "BASE_DADOS.BIN",
-        "INDICE_MEMORIA.LOG"
-    };
-
-    for (int i = 0; i < 4; i++)
+    /* --- LADO ESQUERDO: 4 ARQUIVOS (nomes no vetor FILES_1990) --- */
+    for (int i = 0; i < FILES1990_COUNT; i++)
     {
         int y = ySlots[i];
         Rectangle fRec = {220, (float)y, 235, 84};
@@ -5571,21 +5701,14 @@ void DrawPuzzleFiles(const GameState *game)
         DrawDigitalFileIcon(fRec.x + 20, fRec.y + 20, wColor);
 
         /* Textos do arquivo */
-        DrawGameText(fileNames[i], (int)fRec.x + 62, (int)fRec.y + 20, 13, RAYWHITE);
+        DrawGameText(FILES_1990[i].fileName, (int)fRec.x + 62, (int)fRec.y + 20, 13, RAYWHITE);
         DrawGameText(isConnected ? "[TRANSFERIDO]" : "ARQUIVO DE DADOS",
                      (int)fRec.x + 62, (int)fRec.y + 44, 12,
                      isConnected ? (Color){85, 230, 130, 255} : Fade(wColor, 0.95f));
     }
 
-    /* --- LADO DIREITO: 4 PASTAS / DIRETORIOS DE DESTINO (VISUAL RETRÔ PADRONIZADO, SEM CORES DE DICA) --- */
-    const char *folderNames[4] = {
-        "PASTA: PARÂMETROS",
-        "PASTA: SISTEMA",
-        "PASTA: BANCO DADOS",
-        "PASTA: REGISTROS"
-    };
-
-    for (int j = 0; j < 4; j++)
+    /* --- LADO DIREITO: 4 PASTAS DE DESTINO (nomes no vetor FILES_1990, ordem em rightFolderColors) --- */
+    for (int j = 0; j < FILES1990_COUNT; j++)
     {
         int y = ySlots[j];
         Rectangle foldRec = {825, (float)y, 235, 84};
@@ -5615,7 +5738,7 @@ void DrawPuzzleFiles(const GameState *game)
         DrawFolderDirectoryIcon(foldRec.x + 20, foldRec.y + 20, (Color){220, 182, 105, 255}, hasConnectedFile);
 
         /* Nome da pasta e subtitulo */
-        DrawGameText(folderNames[folderColorIdx], (int)foldRec.x + 70, (int)foldRec.y + 22, 13, RAYWHITE);
+        DrawGameText(FILES_1990[folderColorIdx].folderName, (int)foldRec.x + 70, (int)foldRec.y + 22, 13, RAYWHITE);
         DrawGameText(hasConnectedFile ? "[ARQUIVO ARMAZENADO]" : "[DIRETÓRIO VAZIO]",
                      (int)foldRec.x + 70, (int)foldRec.y + 44, 12,
                      hasConnectedFile ? (Color){85, 230, 130, 255} : (Color){150, 158, 168, 255});
@@ -5639,7 +5762,7 @@ void DrawPuzzleFiles(const GameState *game)
         DrawRectangleRoundedLinesEx(dragCard, 0.14f, 6, 2.2f, col);
         DrawRectangleRounded((Rectangle){dragCard.x + 4, dragCard.y + 4, 8, dragCard.height - 8}, 0.3f, 4, col);
         DrawDigitalFileIcon(dragCard.x + 16, dragCard.y + 8, col);
-        DrawGameText(fileNames[i], (int)dragCard.x + 56, (int)dragCard.y + 13, 11, RAYWHITE);
+        DrawGameText(FILES_1990[i].fileName, (int)dragCard.x + 56, (int)dragCard.y + 13, 11, RAYWHITE);
         DrawGameText("MOVER ARQUIVO...", (int)dragCard.x + 56, (int)dragCard.y + 32, 11, col);
     }
 
@@ -5662,10 +5785,11 @@ void DrawPuzzleFiles(const GameState *game)
         DrawRectangleRounded(winBox, 0.08f, 8, Fade(PANEL_COLOR, 0.98f));
         DrawRectangleRoundedLinesEx(winBox, 0.08f, 8, 3.0f, (Color){60, 235, 110, 255});
 
-        CenterText("SALA DE 1990 CONCLUÍDA", 212, 24, (Color){60, 235, 110, 255});
-        CenterText("Elira restaurou a organização do sistema", 256, 18, RAYWHITE);
-        CenterText("e recuperou o registro inicial do projeto.", 282, 18, RAYWHITE);
-        CenterText("RECOMPENSA OBTIDA: DISQUETE", 322, 20, GOLD_COLOR);
+        const RoomRewardTextDef *reward = &ROOM_REWARD_TEXTS[REWARD_TEXT_1990];
+        CenterText(reward->doneTitle, 212, 24, (Color){60, 235, 110, 255});
+        CenterText(reward->narrative[0], 256, 18, RAYWHITE);
+        CenterText(reward->narrative[1], 282, 18, RAYWHITE);
+        CenterText(reward->rewardLine, 322, 20, GOLD_COLOR);
 
         Rectangle btnClaim = {360, 376, 340, 52};
         Rectangle btnRoom = {720, 376, 200, 52};
@@ -5750,8 +5874,8 @@ void UpdatePuzzleFiles(GameState *game)
                     game->puzzleFilesFeedbackIsError = false;
                     game->puzzleFilesFeedbackTimer = 2.2f;
                     snprintf(game->puzzleFilesFeedback, sizeof(game->puzzleFilesFeedback),
-                             "Arquivo armazenado com sucesso no diretório correto!");
-                    SetMessage(game, "Arquivo armazenado com sucesso no diretório!");
+                             "%s", PUZZLE1990_FEEDBACK[FEEDBACK1990_RIGHT].panel);
+                    SetMessage(game, PUZZLE1990_FEEDBACK[FEEDBACK1990_RIGHT].hud);
 
                     /* Verifica se todos os 4 foram conectados */
                     bool allConnected = true;
@@ -5762,7 +5886,7 @@ void UpdatePuzzleFiles(GameState *game)
                     if (allConnected)
                     {
                         game->puzzleFilesCompleted = true;
-                        SetMessage(game, "Indexação completa! A porta foi destrancada.");
+                        SetMessage(game, PUZZLE1990_FEEDBACK[FEEDBACK1990_DONE].hud);
                     }
                 }
                 else
@@ -5772,8 +5896,8 @@ void UpdatePuzzleFiles(GameState *game)
                     game->puzzleFilesFeedbackIsError = true;
                     game->puzzleFilesFeedbackTimer = 2.2f;
                     snprintf(game->puzzleFilesFeedback, sizeof(game->puzzleFilesFeedback),
-                             "Diretório incorreto! Este arquivo não pertence a esta pasta.");
-                    SetMessage(game, "Destino incompatível! Escolha a pasta correta para o arquivo.");
+                             "%s", PUZZLE1990_FEEDBACK[FEEDBACK1990_WRONG].panel);
+                    SetMessage(game, PUZZLE1990_FEEDBACK[FEEDBACK1990_WRONG].hud);
                 }
                 break;
             }
@@ -5794,8 +5918,9 @@ void DrawResult2(const GameState *game)
     DrawBackground();
 
     /* Titulo da Recompensa (Canto Superior Esquerdo) */
+    const RoomRewardTextDef *reward = &ROOM_REWARD_TEXTS[REWARD_TEXT_1990];
     DrawGameText("RECOMPENSA OBTIDA:", 90, 68, 20, CYAN_COLOR);
-    DrawGameText("DISQUETE // 1990", 90, 108, 44, RAYWHITE);
+    DrawGameText(reward->itemTitle, 90, 108, 44, RAYWHITE);
 
     /* Cronometro, Vidas e Operador (Canto Direito Superior) */
     DrawRewardHudHeader(game);
@@ -5809,25 +5934,26 @@ void DrawResult2(const GameState *game)
     DrawRectangleRoundedLinesEx(winBox, 0.04f, 8, 2.0f, Fade(PANEL_LIGHT, 0.9f));
 
     /* Titulo Especial */
-    DrawGameText("SALA DE 1990 CONCLUÍDA", 540, 208, 22, GOLD_COLOR);
+    DrawGameText(reward->doneTitle, 540, 208, 22, GOLD_COLOR);
 
     /* Recompensa Especial */
-    DrawGameText("RECOMPENSA OBTIDA: DISQUETE", 540, 244, 19, CYAN_COLOR);
+    DrawGameText(reward->rewardLine, 540, 244, 19, CYAN_COLOR);
 
-    /* Texto Narrativo Padronizado (Toda a narrativa na mesma cor padronizada REWARD_BODY_COLOR) */
-    DrawGameText("Elira restaurou a organização do sistema", 540, 286, 17, REWARD_BODY_COLOR);
-    DrawGameText("e recuperou o registro inicial do projeto.", 540, 312, 17, REWARD_BODY_COLOR);
-    DrawGameText("A IA não nasceu corrompida: o projeto visava uma mente", 540, 348, 17, REWARD_BODY_COLOR);
-    DrawGameText("livre e cooperativa. Mas algo aconteceu décadas depois...", 540, 374, 17, REWARD_BODY_COLOR);
+    /* Texto Narrativo (vetor ROOM_REWARD_TEXTS) */
+    const int narrativeY1990[4] = {286, 312, 348, 374};
+    for (int i = 0; i < 4; i++)
+    {
+        DrawGameText(reward->narrative[i], 540, narrativeY1990[i], 17, REWARD_BODY_COLOR);
+    }
 
     /* Frase Especial de Proxima Fronteira */
-    DrawGameText("-> Próxima Fronteira Temporal: FASE 2 // ANO 2008!", 540, 452, 19, CYAN_COLOR);
+    DrawGameText(reward->nextFrontier, 540, 452, 19, CYAN_COLOR);
 
     /* Botoes Centralizados */
     Rectangle btnNext, btnRestart, btnMenu;
     GetRewardScreenButtons(&btnNext, &btnRestart, &btnMenu);
     DrawButton(btnNext, "AVANÇAR PRÓXIMA FASE >> [ENTER]", GOLD_COLOR);
-    DrawButton(btnRestart, "REINICIAR 1990", CYAN_COLOR);
+    DrawButton(btnRestart, reward->restartLabel, CYAN_COLOR);
     DrawButton(btnMenu, "MENU INICIAL", PANEL_LIGHT);
 }
 
