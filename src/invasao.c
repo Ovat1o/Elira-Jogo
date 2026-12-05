@@ -49,6 +49,20 @@ static unsigned int Hash(int x, int y)
     return h ^ (h >> 16);
 }
 
+static void DrawCornerTicks(Rectangle r, float pad, float len, float thick, Color col)
+{
+    float x0 = r.x + pad, y0 = r.y + pad;
+    float x1 = r.x + r.width - pad, y1 = r.y + r.height - pad;
+    DrawLineEx((Vector2){x0, y0}, (Vector2){x0 + len, y0}, thick, col);
+    DrawLineEx((Vector2){x0, y0}, (Vector2){x0, y0 + len}, thick, col);
+    DrawLineEx((Vector2){x1, y0}, (Vector2){x1 - len, y0}, thick, col);
+    DrawLineEx((Vector2){x1, y0}, (Vector2){x1, y0 + len}, thick, col);
+    DrawLineEx((Vector2){x0, y1}, (Vector2){x0 + len, y1}, thick, col);
+    DrawLineEx((Vector2){x0, y1}, (Vector2){x0, y1 - len}, thick, col);
+    DrawLineEx((Vector2){x1, y1}, (Vector2){x1 - len, y1}, thick, col);
+    DrawLineEx((Vector2){x1, y1}, (Vector2){x1, y1 - len}, thick, col);
+}
+
 #define C_BG ((Color){12, 15, 24, 255})
 #define C_PANEL ((Color){18, 24, 38, 255})
 #define C_LINE ((Color){44, 62, 88, 255})
@@ -3324,14 +3338,7 @@ static void DrawInvCyberButton(Rectangle r, const char *label, Color accent, boo
     float pad = 2.0f;
     float thick = on ? 2.4f : 1.8f;
     Color tickCol = on ? C_AMBER : accent;
-    DrawLineEx((Vector2){r.x + pad, r.y + pad}, (Vector2){r.x + pad + tickLen, r.y + pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + pad}, (Vector2){r.x + pad, r.y + pad + tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + pad}, (Vector2){r.x + r.width - pad - tickLen, r.y + pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + pad}, (Vector2){r.x + r.width - pad, r.y + pad + tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + r.height - pad}, (Vector2){r.x + pad + tickLen, r.y + r.height - pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + r.height - pad}, (Vector2){r.x + pad, r.y + r.height - pad - tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + r.height - pad}, (Vector2){r.x + r.width - pad - tickLen, r.y + r.height - pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + r.height - pad}, (Vector2){r.x + r.width - pad, r.y + r.height - pad - tickLen}, thick, tickCol);
+    DrawCornerTicks(r, pad, tickLen, thick, tickCol);
 
     if (on)
     {
@@ -3361,14 +3368,7 @@ static void DrawInvPauseMenu(void)
     DrawRectangleRoundedLinesEx(panel, 0.05f, 10, 2.0f, C_CYAN);
 
     float pad = 9.0f, tLen = 20.0f;
-    DrawLineEx((Vector2){panel.x + pad, panel.y + pad}, (Vector2){panel.x + pad + tLen, panel.y + pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + pad}, (Vector2){panel.x + pad, panel.y + pad + tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + pad}, (Vector2){panel.x + panel.width - pad - tLen, panel.y + pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + pad}, (Vector2){panel.x + panel.width - pad, panel.y + pad + tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + panel.height - pad}, (Vector2){panel.x + pad + tLen, panel.y + panel.height - pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + panel.height - pad}, (Vector2){panel.x + pad, panel.y + panel.height - pad - tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad}, (Vector2){panel.x + panel.width - pad - tLen, panel.y + panel.height - pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad}, (Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad - tLen}, 2.4f, C_AMBER);
+    DrawCornerTicks(panel, pad, tLen, 2.4f, C_AMBER);
 
     TxtC("MENU DE PAUSA", VW * 0.5f, 186.0f, 34, WHITE);
     TxtC("Escolha como deseja continuar", VW * 0.5f, 232.0f, 16, C_DIM);
