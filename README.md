@@ -106,6 +106,56 @@ O conteúdo das missões fica em vetores de structs `static const` no topo de ca
 | `HIDDEN_ITEMS` | Todas | Colecionáveis ocultos |
 | `FINAL_INTRO_LINES`, `FINAL_DECISION_LINES` | Confronto | Falas do confronto final |
 
+## Ponteiros no código (Cap. 9)
+
+O jogo usa ponteiros em quatro situações principais.
+
+**1. Passagem do estado do jogo por referência.** Todo o estado da partida fica em um único `GameState`, criado em `main.c`. As funções recebem o endereço dele em vez de uma cópia:
+
+```c
+void UpdatePuzzle2008(GameState *game);        /* altera o estado */
+void DrawRoom2008(const GameState *game);      /* só lê: const impede alteração */
+```
+
+Assim, uma mudança feita em `UpdatePuzzle2008` (como `game->lives--`) vale para o resto do jogo, e as funções de desenho não podem alterar o estado por engano.
+
+**2. Parâmetros de saída.** Algumas funções devolvem mais de um valor escrevendo nos endereços recebidos:
+
+```c
+Rectangle btnNext, btnRestart, btnMenu;
+GetRewardScreenButtons(&btnNext, &btnRestart, &btnMenu);   /* preenche os 3 botões */
+
+const RankingEntry *GetRankingEntries(int *count);  /* devolve o vetor e grava o tamanho em *count */
+```
+
+O diário usa o mesmo padrão: `JournalClues(room, &nClues)` devolve o vetor de pistas da sala e grava a quantidade em `nClues`.
+
+**3. Ponteiros para elementos de vetor.** Em vez de copiar um item de um vetor de dados, o código guarda o endereço dele:
+
+```c
+const EvidencePair2008Def *pair = FindSelectedPair2008(game);   /* NULL se não houver par */
+if (pair != NULL && pair->correct) { ... }
+
+DrawEvidenceReport2008(&EVIDENCE_2008[0], contentBox, tx);
+const RoomRewardTextDef *reward = &ROOM_REWARD_TEXTS[REWARD_TEXT_2008];
+```
+
+O acesso aos campos usa o operador `->`, e `NULL` indica "não encontrado".
+
+**4. Ponteiros para texto e para funções.**
+
+- Na leitura do ranking (`LoadRanking`), `strstr` devolve um `char *` que aponta para cada separador `" | "` dentro da linha lida, e `strcspn` localiza o fim da linha para cortar o `\n`.
+- As pistas e os passos do diário guardam ponteiros para funções que verificam o progresso do jogador:
+
+```c
+bool (*found)(const GameState *);   /* em JournalClue */
+bool (*done)(const GameState *);    /* em JournalStep */
+
+if (clues[i].found(game)) { ... }   /* chama a função apontada */
+```
+
+- Em `src/iafight.c`, `iafPadHook` é um ponteiro de função que, quando definido, substitui a leitura do controle físico (usado em testes).
+
 
 ***
 
