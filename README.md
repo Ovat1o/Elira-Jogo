@@ -350,8 +350,6 @@ Para quem busca ação rápida no estilo shooter top-down (`Tecla I` no menu pri
 
 [![Sprint Week 17-18](docs/board-week-17-18.png)](docs/board-week-17-18.png)
 
-remover tiro de plasma no README
-
 ***
 
 ### **4 - [Protótipo de Telas](https://drive.google.com/drive/folders/1jbDYsVpSI9EwF0LDQyAzZWooYsANEepP)**
