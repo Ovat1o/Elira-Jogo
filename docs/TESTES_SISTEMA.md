@@ -17,7 +17,7 @@
 | **CT-06** | **PI2-73** | (EXTRA) UH08: Ganho e Perda de Pontos Éticos | `src/funcoes.c` | Atualização dinâmica da pontuação ética conforme acertos e erros nos diálogos. | Aprovado | Anexado no Card Jira |
 | **CT-07** | **PI2-74** | UH09: Desafio de Viés Algorítmico | `src/funcoes.c` | Validação das alternativas lógicas no puzzle de viés algorítmico. | Aprovado | Anexado no Card Jira |
 | **CT-08** | **PI2-75** | UH10: Desafio de Alucinação | `src/funcoes.c` | Validação das escolhas lógicas no desafio de alucinação (erro vs. acerto). | Aprovado | Anexado no Card Jira |
-| **CT-09** | **PI2-76** | UH11: Sistema de Vidas do Jogador | `src/funcoes.c` | Redução da barra de 5 vidas ao errar respostas e acionamento do *Game Over* ao zerar. | Aprovado | Anexado no Card Jira |
+| **CT-09** | **PI2-76** | UH11: Sistema de Vidas do Jogador | `src/funcoes.c` | Redução da barra de 3 vidas ao errar respostas e acionamento do *Game Over* ao zerar. | Aprovado | Anexado no Card Jira |
 | **CT-10** | **PI2-77** | UH12: Resultado após fases | `src/funcoes.c` | Exibição da tela de resumo e feedback imediato ao finalizar cada estação temporal. | Aprovado | Anexado no Card Jira |
 | **CT-11** | **PI2-78** | UH13: Coleção de Artefatos de Memória | `src/funcoes.c` | Coleta e contabilização dos artefatos temporais (Disquete, CD, SSD) no inventário. | Aprovado | Anexado no Card Jira |
 | **CT-12** | **PI2-79** | UH14: Confronto Final com a IA | `src/funcoes.c` | Execução das 3 perguntas finais ($Q_1, Q_2, D$) diante do núcleo de A.R.I.E.L. em 2048. | Aprovado | Anexado no Card Jira |
