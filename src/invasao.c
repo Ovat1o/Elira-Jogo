@@ -49,6 +49,53 @@ static unsigned int Hash(int x, int y)
     return h ^ (h >> 16);
 }
 
+static void DrawCornerTicks(Rectangle r, float pad, float len, float thick, Color col)
+{
+    float x0 = r.x + pad, y0 = r.y + pad;
+    float x1 = r.x + r.width - pad, y1 = r.y + r.height - pad;
+    DrawLineEx((Vector2){x0, y0}, (Vector2){x0 + len, y0}, thick, col);
+    DrawLineEx((Vector2){x0, y0}, (Vector2){x0, y0 + len}, thick, col);
+    DrawLineEx((Vector2){x1, y0}, (Vector2){x1 - len, y0}, thick, col);
+    DrawLineEx((Vector2){x1, y0}, (Vector2){x1, y0 + len}, thick, col);
+    DrawLineEx((Vector2){x0, y1}, (Vector2){x0 + len, y1}, thick, col);
+    DrawLineEx((Vector2){x0, y1}, (Vector2){x0, y1 - len}, thick, col);
+    DrawLineEx((Vector2){x1, y1}, (Vector2){x1 - len, y1}, thick, col);
+    DrawLineEx((Vector2){x1, y1}, (Vector2){x1, y1 - len}, thick, col);
+}
+
+static inline float NextNoise(unsigned int *lfsr)
+{
+    *lfsr = (*lfsr >> 1) ^ (-(*lfsr & 1u) & 0xB400u);
+    return ((float)(*lfsr & 0xFFFFu) / 32768.0f) - 1.0f;
+}
+
+static void SpawnWave(const Spawn *list, Vector2 center)
+{
+    for (const Spawn *s = list; s->type >= 0; s++)
+    {
+        if (s->fake) AddIllusion(center.x + s->x, center.y + s->y);
+        else AddEnemy(s->type, center.x + s->x, center.y + s->y);
+    }
+}
+
+static Texture2D UploadTrilinear(Image img)
+{
+    Texture2D t = LoadTextureFromImage(img);
+    if (t.id)
+    {
+        GenTextureMipmaps(&t);
+        SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
+    }
+    return t;
+}
+
+static Texture2D UploadTrilinearAndUnload(Image *img)
+{
+    Texture2D t = UploadTrilinear(*img);
+    UnloadImage(*img);
+    return t;
+}
+
 #define C_BG ((Color){12, 15, 24, 255})
 #define C_PANEL ((Color){18, 24, 38, 255})
 #define C_LINE ((Color){44, 62, 88, 255})
@@ -128,8 +175,7 @@ static void LoadShotSfx(void)
         float harm = 0.35f * s + 0.20f * sinf(phase * 2.0f) + 0.15f * sinf(subPhase);
 
         /* Transiente inicial (estalo de plasma nos primeiros 12 ms) */
-        lfsr = (lfsr >> 1) ^ (-(lfsr & 1u) & 0xB400u);
-        float noise = ((float)(lfsr & 0xFFFFu) / 32768.0f - 1.0f) * expf(-u * 26.0f) * 0.32f;
+        float noise = NextNoise(&lfsr);
 
         /* Envelope com ataque imediato (1.5 ms) e decaimento limpo */
         float attack = t < 0.0015f ? (t / 0.0015f) : 1.0f;
@@ -357,8 +403,7 @@ static void EnsureStageBgm(int st)
         unsigned char drm = tr->drum[stepInBar];
 
         /* Ruido branco deterministico (LFSR) + filtro escuro para percussao industrial */
-        lfsr = (lfsr >> 1) ^ (-(lfsr & 1u) & 0xB400u);
-        float noise = ((float)(lfsr & 0xFFFFu) / 32768.0f) - 1.0f;
+        float noise = NextNoise(&lfsr);
         lpNoise += 0.35f * (noise - lpNoise);
 
         /* 1. Bateria Industrial Pesada (Kick grave com punch, Snare industrial encorpada, Hat dark) */
@@ -777,9 +822,7 @@ static void LoadHeart(const char *path)
         for (int x = 0; x < w; x++)
             if (px[y * w + x].a > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 > x0 && y1 > y0) ImageCrop(&img, (Rectangle){(float)x0, (float)y0, (float)(x1 - x0 + 1), (float)(y1 - y0 + 1)});
-    texHeart = LoadTextureFromImage(img);
-    GenTextureMipmaps(&texHeart);
-    SetTextureFilter(texHeart, TEXTURE_FILTER_TRILINEAR);
+    texHeart = UploadTrilinear(img);
     Image e = ImageCopy(img);
     Color *ep = (Color *)e.data;
     for (int i = 0; i < e.width * e.height; i++)
@@ -789,10 +832,7 @@ static void LoadHeart(const char *path)
         if (red || (c.r > 240 && c.g > 240 && c.b > 240)) ep[i] = (Color){0, 0, 0, 0};
         else if (c.a > 0) ep[i] = (Color){85, 100, 120, c.a};
     }
-    texHeartEmpty = LoadTextureFromImage(e);
-    GenTextureMipmaps(&texHeartEmpty);
-    SetTextureFilter(texHeartEmpty, TEXTURE_FILTER_TRILINEAR);
-    UnloadImage(e);
+    texHeartEmpty = UploadTrilinearAndUnload(&e);
     UnloadImage(img);
 }
 static void LoadFaces(const char *path)
@@ -911,7 +951,7 @@ static void LoadFaces(const char *path)
     }
 
     if (limH < h) ImageCrop(&img, (Rectangle){0, 0, (float)w, (float)limH});
-    texFaces = LoadTextureFromImage(img);
+    texFaces = UploadTrilinearAndUnload(&img);
     if (texFaces.id)
     {
         GenTextureMipmaps(&texFaces);
@@ -1383,22 +1423,14 @@ static void LoadRoomContent(int x, int y)
             obs[nObs++] = (Rectangle){f.x + f.width - 230, f.y + f.height - 140, 60, 60};
         }
         if (!rm->cleared)
-            for (const Spawn *s = SPAWN[stage][rm->slot]; s->type >= 0; s++)
-            {
-                if (s->fake) AddIllusion(c.x + s->x, c.y + s->y);
-                else AddEnemy(s->type, c.x + s->x, c.y + s->y);
-            }
+            SpawnWave(SPAWN[stage][rm->slot], c);
     }
     else if (rm->type == RT_ITEM)
     {
         if (!rm->taken) AddPickup(ST[stage].reward, c);
         if (!rm->cleared)
         {
-            for (const Spawn *s = SPAWN_ITEM[stage]; s->type >= 0; s++)
-            {
-                if (s->fake) AddIllusion(c.x + s->x, c.y + s->y);
-                else AddEnemy(s->type, c.x + s->x, c.y + s->y);
-            }
+            SpawnWave(SPAWN_ITEM[stage], c);
             Msg("ARTEFATO PROTEGIDO", "Derrote os guardas para liberar a recompensa.");
         }
     }
@@ -3324,14 +3356,7 @@ static void DrawInvCyberButton(Rectangle r, const char *label, Color accent, boo
     float pad = 2.0f;
     float thick = on ? 2.4f : 1.8f;
     Color tickCol = on ? C_AMBER : accent;
-    DrawLineEx((Vector2){r.x + pad, r.y + pad}, (Vector2){r.x + pad + tickLen, r.y + pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + pad}, (Vector2){r.x + pad, r.y + pad + tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + pad}, (Vector2){r.x + r.width - pad - tickLen, r.y + pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + pad}, (Vector2){r.x + r.width - pad, r.y + pad + tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + r.height - pad}, (Vector2){r.x + pad + tickLen, r.y + r.height - pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + pad, r.y + r.height - pad}, (Vector2){r.x + pad, r.y + r.height - pad - tickLen}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + r.height - pad}, (Vector2){r.x + r.width - pad - tickLen, r.y + r.height - pad}, thick, tickCol);
-    DrawLineEx((Vector2){r.x + r.width - pad, r.y + r.height - pad}, (Vector2){r.x + r.width - pad, r.y + r.height - pad - tickLen}, thick, tickCol);
+    DrawCornerTicks(r, pad, tickLen, thick, tickCol);
 
     if (on)
     {
@@ -3361,14 +3386,7 @@ static void DrawInvPauseMenu(void)
     DrawRectangleRoundedLinesEx(panel, 0.05f, 10, 2.0f, C_CYAN);
 
     float pad = 9.0f, tLen = 20.0f;
-    DrawLineEx((Vector2){panel.x + pad, panel.y + pad}, (Vector2){panel.x + pad + tLen, panel.y + pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + pad}, (Vector2){panel.x + pad, panel.y + pad + tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + pad}, (Vector2){panel.x + panel.width - pad - tLen, panel.y + pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + pad}, (Vector2){panel.x + panel.width - pad, panel.y + pad + tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + panel.height - pad}, (Vector2){panel.x + pad + tLen, panel.y + panel.height - pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + pad, panel.y + panel.height - pad}, (Vector2){panel.x + pad, panel.y + panel.height - pad - tLen}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad}, (Vector2){panel.x + panel.width - pad - tLen, panel.y + panel.height - pad}, 2.4f, C_AMBER);
-    DrawLineEx((Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad}, (Vector2){panel.x + panel.width - pad, panel.y + panel.height - pad - tLen}, 2.4f, C_AMBER);
+    DrawCornerTicks(panel, pad, tLen, 2.4f, C_AMBER);
 
     TxtC("MENU DE PAUSA", VW * 0.5f, 186.0f, 34, WHITE);
     TxtC("Escolha como deseja continuar", VW * 0.5f, 232.0f, 16, C_DIM);
