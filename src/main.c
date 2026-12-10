@@ -285,12 +285,12 @@ int main(int argc, char **argv)
             case SCREEN_INTRO_2008:
                 if (AdvanceIntroClicked())
                     EnterYearRoom(&game, &game.year2008Unlocked, 1, SCREEN_ROOM_2008,
-                                "Salto temporal concluido: Escritorio de Vigilancia // ANO 2008.");
+                                "Salto temporal concluído: Escritório de Vigilância // ANO 2008.");
                 break;
             case SCREEN_INTRO_2026:
                 if (AdvanceIntroClicked())
                     EnterYearRoom(&game, &game.year2026Unlocked, 2, SCREEN_ROOM_2026,
-                                "Salto temporal concluido: Laboratorio de Sintese // ANO 2026.");
+                                "Salto temporal concluído: Redação Digital // ANO 2026.");
                 break;
             case SCREEN_INTRO_2046:
                 if (AdvanceIntroClicked())
