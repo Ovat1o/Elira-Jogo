@@ -2295,7 +2295,7 @@ static bool PrismActive(Fighter *d)
     if (d->ch != CH_CLAUDINHO || d->st != ST_ATK || d->atk != AT_SPECIAL || d->countered) return false;
     return d->atkT >= SP_ST[CH_CLAUDINHO] * 0.5f && d->atkT < SP_ST[CH_CLAUDINHO] + SP_AC[CH_CLAUDINHO];
 }
-static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float push, int type, Vector2 at, bool unblockable, bool launch);
+static bool ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float push, int type, Vector2 at, bool unblockable, bool launch);
 static bool g_projHit = false; /* acerto do nucleo da rajada (durante ApplyHit) */
 /* pausa de impacto (congela os dois lutadores) conforme o tipo de golpe */
 static float HitstopFor(Fighter *att)
@@ -2316,12 +2316,12 @@ static void PrismCounter(Fighter *cl, Fighter *att)
     AddText((Vector2){cl->x, cl->y - 250}, "REFLEXÃO!", C_AMBER, 26);
     ApplyHit(cl, att, CL_PRISM_COUNTER_DMG, 0.6f, 420, 0, (Vector2){att->x, att->y - 110}, true, true);
 }
-static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float push, int type, Vector2 at, bool unblockable, bool launch)
+static bool ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float push, int type, Vector2 at, bool unblockable, bool launch)
 {
-    if (def->st == ST_KO || def->down || def->inv > 0 || AuraGhost(def)) return;
+    if (def->st == ST_KO || def->down || def->inv > 0 || AuraGhost(def)) return false;
     bool held = well.on && well.caught && def == &fz[1 - well.owner];
-    if (!OnGround(def) && !held && def->juggle >= 3) return; /* no maximo 3 golpes por queda */
-    if (PrismActive(def) && (att->x - def->x) * def->face > 0) { PrismCounter(def, att); return; }
+    if (!OnGround(def) && !held && def->juggle >= 3) return false; /* no maximo 3 golpes por queda */
+    if (PrismActive(def) && (att->x - def->x) * def->face > 0) { PrismCounter(def, att); return false; }
     bool blocked = !unblockable && def->guard && (type == 0 || (type == 1 && def->crouch) || (type == 2 && !def->crouch));
     int dir = att->x < def->x ? 1 : -1;
     if (blocked)
@@ -2338,7 +2338,7 @@ static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float pu
         hitstop = fmaxf(hitstop, HitstopFor(att) * 0.7f);
         def->hitShake = hitstop;
         if (def->hp <= 0) KO(def, dir);
-        return;
+        return false;
     }
     att->combo = (att->comboT > 0) ? att->combo + 1 : 1;
     att->comboT = 0.9f;
@@ -2380,6 +2380,7 @@ static void ApplyHit(Fighter *att, Fighter *def, float dmg, float stun, float pu
     def->charmT = 0;        /* golpe que entra desfaz o encanto */
     def->charmPend = false; /* a LIA apanhando perde a finalizacao do Papo Encantado */
     if (def->hp <= 0) KO(def, dir);
+    return true;
 }
 
 /* ------------------------------------------------------------------ especiais */
@@ -2962,10 +2963,10 @@ static void UpdateFighter(Fighter *a, Fighter *o, IafInput in, float dt)
                     Vector2 at = (Vector2){o->x - a->face * (Hurt(o).width * 0.5f - 7), top + d->h * 0.5f}; /* na borda de quem apanha */
                     bool up = a->atk == AT_UPPER;
                     float sc = a->chain == 2 ? IAF_CHAIN_SCALE2 : (a->chain == 3 ? IAF_CHAIN_SCALE3 : 1.0f); /* dano do combo escalonado */
-                    ApplyHit(a, o, d->dmg * sc, d->stun, d->push, d->type, at, false, up || (a->atk == AT_HEAVY && a->ch == CH_CLAUDINHO && !OnGround(o)));
-                    if (o->st == ST_HIT && (a->chain == 1 || a->chain == 2)) a->cancelT = IAF_CHAIN_WINDOW;
-                    if (o->st == ST_HIT && a->chain == 3) AddText((Vector2){o->x, o->y - 250}, "COMBO!", C_AMBER, 30);
-                    if (up && o->st == ST_HIT) o->vy = -IAF_UPPER_LAUNCH; /* acertou (nao defendeu): sobe mais */
+                    bool hit = ApplyHit(a, o, d->dmg * sc, d->stun, d->push, d->type, at, false, up || (a->atk == AT_HEAVY && a->ch == CH_CLAUDINHO && !OnGround(o)));
+                    if (hit && (a->chain == 1 || a->chain == 2)) a->cancelT = IAF_CHAIN_WINDOW;
+                    if (hit && a->chain == 3) AddText((Vector2){o->x, o->y - 250}, "COMBO!", C_AMBER, 30);
+                    if (hit && up && o->juggle <= 1) o->vy = -IAF_UPPER_LAUNCH; /* lancamento inicial: sobe mais sem travar oponente no ar */
                 }
             }
         }
